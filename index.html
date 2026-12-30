@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FINANCIAL MARKETS v18.2</title>
+<title>FINANCIAL MARKETS v25</title>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
@@ -29,7 +29,7 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 </head>
 <body>
 <div class="sidebar">
-<h2>FM <span>v18.2</span></h2><p class="small">17/17 Features</p><br>
+<h2>FM <span>v25</span></h2><p class="small">17/17 Features</p><br>
 <button class="nav active" onclick="go('home',this)">🏠 <b>1. Home</b></button>
 <button class="nav" onclick="go('markets',this)">📈 <b>2. Live Markets</b></button>
 <button class="nav" onclick="go('charts',this)">📊 <b>3. Charts</b></button>
@@ -155,15 +155,15 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn" onclick="saveSettings()">Hifadhi</button><p id="setOut"></p>
 </div></section>
 <section id="sec-signals" class="hidden"><div class="card">
-<h3>🎯 AI Signals - Technical 60% + Fundamental 40%</h3>
-<p class="small">AI inachanganya chart na news. Signal si ahadi ya profit. Score ndogo ni WAIT.</p>
+<h3>🎯 AI Signals v25 - Technical + Fundamental + Price Action</h3>
+<p class="small">AI inachanganya trend, RSI, MACD, engulfing, pin bar, volume, support/resistance, daily trend na news. Signal si ahadi ya profit.</p>
 <label>Twelve Data API Key</label>
 <input id="signalKey" type="password" placeholder="Key inahifadhiwa kwenye simu tu">
 <label>Finnhub API Key</label>
 <input id="finnhubKey" type="password" placeholder="Key inahifadhiwa kwenye simu tu">
 <label>Soko</label>
 <select id="signalMarket">
-<option value="all">Masoko Yote</option><option value="Forex">Forex</option>
+<option value="all">Masoko Yote</option><option value="Forex">Forex pairs 28</option>
 <option value="Metals">Gold na Silver</option><option value="Crypto">Crypto</option>
 <option value="Indices">Indices</option><option value="Stocks">Stocks</option>
 </select>
@@ -367,6 +367,25 @@ const SYMBOLS = [
 {market: 'Forex', name: 'NZD/USD', td: 'NZD/USD'},
 {market: 'Forex', name: 'EUR/JPY', td: 'EUR/JPY'},
 {market: 'Forex', name: 'GBP/JPY', td: 'GBP/JPY'},
+{market: 'Forex', name: 'EUR/GBP', td: 'EUR/GBP'},
+{market: 'Forex', name: 'EUR/CHF', td: 'EUR/CHF'},
+{market: 'Forex', name: 'EUR/AUD', td: 'EUR/AUD'},
+{market: 'Forex', name: 'EUR/CAD', td: 'EUR/CAD'},
+{market: 'Forex', name: 'EUR/NZD', td: 'EUR/NZD'},
+{market: 'Forex', name: 'GBP/CHF', td: 'GBP/CHF'},
+{market: 'Forex', name: 'GBP/AUD', td: 'GBP/AUD'},
+{market: 'Forex', name: 'GBP/CAD', td: 'GBP/CAD'},
+{market: 'Forex', name: 'GBP/NZD', td: 'GBP/NZD'},
+{market: 'Forex', name: 'AUD/JPY', td: 'AUD/JPY'},
+{market: 'Forex', name: 'AUD/CHF', td: 'AUD/CHF'},
+{market: 'Forex', name: 'AUD/CAD', td: 'AUD/CAD'},
+{market: 'Forex', name: 'AUD/NZD', td: 'AUD/NZD'},
+{market: 'Forex', name: 'NZD/JPY', td: 'NZD/JPY'},
+{market: 'Forex', name: 'NZD/CHF', td: 'NZD/CHF'},
+{market: 'Forex', name: 'NZD/CAD', td: 'NZD/CAD'},
+{market: 'Forex', name: 'CAD/JPY', td: 'CAD/JPY'},
+{market: 'Forex', name: 'CAD/CHF', td: 'CAD/CHF'},
+{market: 'Forex', name: 'CHF/JPY', td: 'CHF/JPY'},
 {market: 'Metals', name: 'Gold XAU/USD', td: 'XAU/USD'},
 {market: 'Metals', name: 'Silver SLV', td: 'SLV'},
 {market: 'Crypto', name: 'BTC/USD', binance: 'BTCUSDT'},
@@ -405,28 +424,49 @@ let closes = data.map(function(x){ return x.close; });
 let price = closes[closes.length - 1];
 let s20 = sma(closes, 20), s50 = sma(closes, 50), r = rsi(closes);
 let macd = ema(closes, 12) - ema(closes, 26);
-let support = Math.min.apply(null, data.slice(-20).map(function(x){ return x.low; }));
-let resistance = Math.max.apply(null, data.slice(-20).map(function(x){ return x.high; }));
-let last = data[data.length - 1], score = 0, reasons = [];
-if(price > s20 && s20 > s50){ score += 30; reasons.push('Trend juu SMA20/50'); }
-else if(price < s20 && s20 < s50){ score -= 30; reasons.push('Trend chini SMA20/50'); }
+let last = data[data.length - 1], prev = data[data.length - 2];
+let score = 0, reasons = [];
+if(price > s20 && s20 > s50){ score += 25; reasons.push('Trend juu SMA20/50'); }
+else if(price < s20 && s20 < s50){ score -= 25; reasons.push('Trend chini SMA20/50'); }
 else reasons.push('Trend haijulikani');
-if(r > 55 && r < 70){ score += 20; reasons.push('RSI bullish ' + r.toFixed(0)); }
-else if(r < 45 && r > 30){ score -= 20; reasons.push('RSI bearish ' + r.toFixed(0)); }
+if(r > 55 && r < 70){ score += 15; reasons.push('RSI bullish ' + r.toFixed(0)); }
+else if(r < 45 && r > 30){ score -= 15; reasons.push('RSI bearish ' + r.toFixed(0)); }
 else if(r >= 70){ score -= 10; reasons.push('RSI overbought ' + r.toFixed(0)); }
 else if(r <= 30){ score += 10; reasons.push('RSI oversold ' + r.toFixed(0)); }
 else reasons.push('RSI neutral ' + r.toFixed(0));
-if(macd > 0){ score += 20; reasons.push('MACD bullish'); }
-else{ score -= 20; reasons.push('MACD bearish'); }
+if(macd > 0){ score += 15; reasons.push('MACD bullish'); }
+else{ score -= 15; reasons.push('MACD bearish'); }
+let highs = data.slice(-50).map(function(x){ return x.high; });
+let lows = data.slice(-50).map(function(x){ return x.low; });
+let resistance = Math.max.apply(null, highs);
+let support = Math.min.apply(null, lows);
+let resTouch = highs.filter(function(h){ return h > resistance * 0.998; }).length;
+let supTouch = lows.filter(function(l){ return l < support * 1.002; }).length;
 let range = resistance - support || price * 0.01;
-if(price - support < range * 0.25){ score += 15; reasons.push('Karibu na support'); }
-else if(resistance - price < range * 0.25){ score -= 15; reasons.push('Karibu na resistance'); }
-if(last.close > last.open){ score += 15; reasons.push('Candle ya mwisho bullish'); }
-else{ score -= 15; reasons.push('Candle ya mwisho bearish'); }
+if(price - support < range * 0.2){ score += 10 + supTouch * 2; reasons.push('Support imara, miguso ' + supTouch); }
+else if(resistance - price < range * 0.2){ score -= 10 + resTouch * 2; reasons.push('Resistance imara, miguso ' + resTouch); }
+let body = Math.abs(last.close - last.open);
+let upperWick = last.high - Math.max(last.close, last.open);
+let lowerWick = Math.min(last.close, last.open) - last.low;
+if(last.close > last.open && prev.close < prev.open && last.close > prev.open && last.open < prev.close){
+score += 20; reasons.push('Bullish Engulfing');
+}else if(last.close < last.open && prev.close > prev.open && last.close < prev.open && last.open > prev.close){
+score -= 20; reasons.push('Bearish Engulfing');
+}else if(lowerWick > body * 2 && upperWick < body){ score += 15; reasons.push('Pin Bar ya kununua'); }
+else if(upperWick > body * 2 && lowerWick < body){ score -= 15; reasons.push('Pin Bar ya kuuza'); }
+else if(last.close > last.open){ score += 5; reasons.push('Candle bullish'); }
+else{ score -= 5; reasons.push('Candle bearish'); }
+let vols = data.map(function(x){ return x.volume || 0; });
+let avgVol = vols.slice(-20).reduce(function(a,b){ return a + b; }, 0) / 20;
+if(avgVol > 0 && last.volume > avgVol * 1.5){
+if(last.close > last.open){ score += 10; reasons.push('Volume kubwa ya wanunuzi'); }
+else{ score -= 10; reasons.push('Volume kubwa ya wauzaji'); }
+}
+score = Math.max(-100, Math.min(100, score));
 let atr = data.slice(-14).reduce(function(s,x){ return s + (x.high - x.low); }, 0) / 14;
 let signal = score >= 60 ? 'BUY' : score <= -60 ? 'SELL' : 'WAIT';
-let sl = signal === 'BUY' ? price - atr : signal === 'SELL' ? price + atr : price;
-let tp = signal === 'BUY' ? price + atr * 2 : signal === 'SELL' ? price - atr * 2 : price;
+let sl = signal === 'BUY' ? Math.min(support, price - atr) : signal === 'SELL' ? Math.max(resistance, price + atr) : price;
+let tp = signal === 'BUY' ? price + (price - sl) * 2 : signal === 'SELL' ? price - (sl - price) * 2 : price;
 return {name: name, market: market, price: price, score: score, signal: signal, confidence: Math.min(95, Math.abs(score)), sl: sl, tp: tp, reasons: reasons};
 }
 async function getCandles(sym, tf, key){
@@ -434,7 +474,7 @@ if(sym.binance){
 let interval = tf === '1day' ? '1d' : tf;
 let r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + sym.binance + '&interval=' + interval + '&limit=80');
 let j = await r.json();
-return j.map(function(k){ return {open: +k[1], high: +k[2], low: +k[3], close: +k[4]}; });
+return j.map(function(k){ return {open: +k[1], high: +k[2], low: +k[3], close: +k[4], volume: +k[5]}; });
 }
 let cacheKey = 'TD_' + sym.td + '_' + tf;
 let cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
@@ -443,7 +483,7 @@ let url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(
 let r = await fetch(url);
 let j = await r.json();
 if(!j.values) throw new Error(j.message || 'Data haipatikani');
-let data = j.values.slice().reverse().map(function(v){ return {open: +v.open, high: +v.high, low: +v.low, close: +v.close}; });
+let data = j.values.slice().reverse().map(function(v){ return {open: +v.open, high: +v.high, low: +v.low, close: +v.close, volume: +(v.volume || 0)}; });
 localStorage.setItem(cacheKey, JSON.stringify({time: Date.now(), data: data}));
 return data;
 }
@@ -463,7 +503,13 @@ NEWS_CACHE = {time: Date.now(), data: all};
 return all;
 }
 function fundamentalScore(sym, news){
-let text = news.map(function(n){ return ((n.headline || '') + ' ' + (n.summary || '')).toLowerCase(); }).join(' ');
+let words = sym.name.toLowerCase().replace('/', ' ').split(' ');
+let mine = news.filter(function(n){
+let t = ((n.headline || '') + ' ' + (n.summary || '')).toLowerCase();
+return words.some(function(w){ return w.length > 2 && t.includes(w); });
+});
+let use = mine.length ? mine : news;
+let text = use.map(function(n){ return ((n.headline || '') + ' ' + (n.summary || '')).toLowerCase(); }).join(' ');
 let score = 0, reasons = [];
 let danger = ['cpi', 'fomc', 'nonfarm', 'nfp', 'interest rate decision', 'inflation report'];
 let hasDanger = danger.some(function(w){ return text.includes(w); });
@@ -472,15 +518,12 @@ let bullish = ['rally', 'surge', 'gain', 'growth', 'strong', 'beat', 'record hig
 let bearish = ['fall', 'drop', 'crash', 'weak', 'miss', 'recession', 'bearish', 'selloff'];
 let b = bullish.filter(function(w){ return text.includes(w); }).length;
 let s = bearish.filter(function(w){ return text.includes(w); }).length;
-if(b > s){ score += 40; reasons.push('News sentiment bullish'); }
-else if(s > b){ score -= 40; reasons.push('News sentiment bearish'); }
-else reasons.push('News sentiment neutral');
-if(sym.market === 'Metals' && text.includes('dollar') && text.includes('strong')){
-score -= 30; reasons.push('Dollar ina nguvu, presha kwa Gold');
-}
-if(sym.market === 'Metals' && text.includes('dollar') && text.includes('weak')){
-score += 30; reasons.push('Dollar dhaifu, nguvu kwa Gold');
-}
+if(b > s){ score += 40; reasons.push('News za ' + sym.name + ' bullish'); }
+else if(s > b){ score -= 40; reasons.push('News za ' + sym.name + ' bearish'); }
+else reasons.push('News neutral');
+let hour = new Date().getUTCHours();
+if(hour >= 7 && hour <= 20) reasons.push('Session ya London/New York wazi');
+else{ score = Math.round(score * 0.5); reasons.push('Soko limetulia, session imefunga'); }
 return {score: Math.max(-100, Math.min(100, score)), reasons: reasons, hasDanger: hasDanger};
 }
 async function scanSignals(){
@@ -503,13 +546,28 @@ let data = await getCandles(sym, tf, key);
 if(data.length >= 50){
 let tech = analyze(sym.name, sym.market, data);
 let fund = fundamentalScore(sym, news);
-let finalScore = Math.round(tech.score * 0.6 + fund.score * 0.4);
+let dailyScore = 0;
+let dailyReason = 'Daily: haijasomwa';
+try{
+if(sym.td) await sleep(8000);
+let dailyData = await getCandles(sym, '1day', key);
+if(dailyData.length >= 50){
+let daily = analyze(sym.name, sym.market, dailyData);
+dailyScore = daily.score;
+dailyReason = 'Daily trend score: ' + daily.score;
+}
+}catch(e){}
+let mtfScore = Math.round(tech.score * 0.7 + dailyScore * 0.3);
+let finalScore = Math.round(mtfScore * 0.6 + fund.score * 0.4);
 let finalSignal = finalScore >= 50 ? 'BUY' : finalScore <= -50 ? 'SELL' : 'WAIT';
 if(fund.hasDanger && Math.abs(finalScore) < 80) finalSignal = 'WAIT';
-let atr = data.slice(-14).reduce(function(s,x){ return s + (x.high - x.low); }, 0) / 14;
-let sl = finalSignal === 'BUY' ? tech.price - atr : finalSignal === 'SELL' ? tech.price + atr : tech.price;
-let tp = finalSignal === 'BUY' ? tech.price + atr * 2 : finalSignal === 'SELL' ? tech.price - atr * 2 : tech.price;
-results.push({name: tech.name, market: tech.market, price: tech.price, score: finalScore, signal: finalSignal, sl: sl, tp: tp, confidence: Math.min(95, Math.abs(finalScore)), reasons: tech.reasons.concat(['Fundamental: ' + fund.reasons.join(', ')])});
+let sl = finalSignal === 'BUY' || finalSignal === 'SELL' ? tech.sl : tech.price;
+let tp = finalSignal === 'BUY' || finalSignal === 'SELL' ? tech.tp : tech.price;
+if(finalSignal === 'BUY' && sl >= tech.price) sl = tech.price * 0.99;
+if(finalSignal === 'SELL' && sl <= tech.price) sl = tech.price * 1.01;
+if(finalSignal === 'BUY') tp = tech.price + (tech.price - sl) * 2;
+if(finalSignal === 'SELL') tp = tech.price - (sl - tech.price) * 2;
+results.push({name: tech.name, market: tech.market, price: tech.price, score: finalScore, signal: finalSignal, sl: sl, tp: tp, confidence: Math.min(95, Math.abs(finalScore)), reasons: tech.reasons.concat([dailyReason, 'Fundamental: ' + fund.reasons.join(', ')])});
 }
 }catch(e){
 results.push({name: sym.name, market: sym.market, signal: 'WAIT', score: 0, confidence: 0, price: 0, sl: 0, tp: 0, reasons: ['Data haipatikani: ' + e.message]});
@@ -517,7 +575,7 @@ results.push({name: sym.name, market: sym.market, signal: 'WAIT', score: 0, conf
 if(sym.td && i < list.length - 1) await sleep(8000);
 }
 results.sort(function(a,b){ return Math.abs(b.score) - Math.abs(a.score); });
-$('signalStatus').innerText = 'Imemaliza. Technical 60% + Fundamental 40%';
+$('signalStatus').innerText = 'Imemaliza. v25 Technical + Fundamental + Price Action';
 $('signalList').innerHTML = results.map(function(r){
 let cls = r.signal === 'BUY' ? 'buy' : r.signal === 'SELL' ? 'sell' : 'wait';
 return '<div class="signal"><b>' + r.name + '</b> <span class="small">' + r.market + '</span><br>' +
