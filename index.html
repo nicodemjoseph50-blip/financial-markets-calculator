@@ -3,14 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FINANCIAL MARKETS v16</title>
+<title>FINANCIAL MARKETS v18</title>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:#0b1220;color:#e5e7eb;display:flex;min-height:100vh}
 .sidebar{width:230px;background:#0f172a;padding:16px;position:fixed;top:0;bottom:0;left:0;overflow:auto}
-.sidebar span{color:#22c55e}
-.nav{display:block;width:100%;text-align:left;background:none;color:#cbd5e1;border:0;padding:11px;border-radius:10px;cursor:pointer}
+.sidebar span{color:#22c55e}.nav{display:block;width:100%;text-align:left;background:none;color:#cbd5e1;border:0;padding:11px;border-radius:10px;cursor:pointer}
 .nav.active,.nav:hover{background:#1e293b;color:#fff}
 .main{flex:1;margin-left:230px;padding:18px;max-width:1200px}
 @media(max-width:800px){.sidebar{width:64px}.sidebar b{display:none}.main{margin-left:64px}}
@@ -24,11 +23,13 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 .kpi div{background:#0f172a;padding:14px;border-radius:12px}
 #chart,#equity{height:340px;background:#000;border-radius:12px}
 .trade{border-bottom:1px solid #1e293b;padding:10px 0}
+.buy{color:#22c55e;font-weight:900}.sell{color:#ef4444;font-weight:900}.wait{color:#facc15;font-weight:900}
+.signal{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:14px;margin:10px 0}
 </style>
 </head>
 <body>
 <div class="sidebar">
-<h2>FINANCIAL <span>MARKETS</span></h2><p class="small">v16 FULL 16/16</p><br>
+<h2>FM <span>v18</span></h2><p class="small">17/17 Features</p><br>
 <button class="nav active" onclick="go('home',this)">🏠 <b>1. Home</b></button>
 <button class="nav" onclick="go('markets',this)">📈 <b>2. Live Markets</b></button>
 <button class="nav" onclick="go('charts',this)">📊 <b>3. Charts</b></button>
@@ -45,20 +46,17 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="nav" onclick="go('challenges',this)">⚔️ <b>14. Challenges</b></button>
 <button class="nav" onclick="go('broker',this)">🔌 <b>15. Broker</b></button>
 <button class="nav" onclick="go('settings',this)">⚙️ <b>16. Settings</b></button>
+<button class="nav" onclick="go('signals',this)">🎯 <b>17. AI Signals</b></button>
 <br><div id="userBox" class="small"></div>
 <button class="btn2" id="logoutBtn" onclick="logout()" style="display:none;width:100%">Toka</button>
 </div>
 
 <div class="main">
-<div id="auth" class="card">
-<h2>Karibu FINANCIAL MARKETS v16</h2>
-<label>Jina</label><input id="regName">
-<label>Email</label><input id="regEmail">
+<div id="auth" class="card"><h2>Karibu FINANCIAL MARKETS v18</h2>
+<label>Jina</label><input id="regName"><label>Email</label><input id="regEmail">
 <label>Password</label><input id="regPass" type="password">
 <button class="btn" onclick="register()">Jisajili</button>
-<button class="btn2" onclick="login()">Ingia</button>
-<p id="authMsg" class="small"></p>
-</div>
+<button class="btn2" onclick="login()">Ingia</button><p id="authMsg" class="small"></p></div>
 
 <div id="app" class="hidden">
 <section id="sec-home">
@@ -67,8 +65,7 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <div>Paper Balance<h2 id="kBal"></h2></div><div>Win Rate<h2 id="kWin"></h2></div>
 <div>Profit Factor<h2 id="kPF"></h2></div><div>Max Drawdown<h2 id="kDD"></h2></div>
 <div>Total P/L<h2 id="kPL"></h2></div><div>Trades<h2 id="kTrades"></h2></div>
-<div>Discipline<h2 id="kDisc"></h2></div><div>Academy<h2 id="kQuiz"></h2></div>
-</div>
+<div>Discipline<h2 id="kDisc"></h2></div><div>Academy<h2 id="kQuiz"></h2></div></div>
 <div class="card"><h3>Notifications</h3><div id="notifs"></div></div>
 </section>
 
@@ -77,11 +74,9 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <div class="card"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
 {"colorTheme":"dark","showChart":true,"width":"100%","height":"500","tabs":[{"title":"Stocks","symbols":[{"s":"NASDAQ:AAPL","d":"Apple"},{"s":"NASDAQ:TSLA","d":"Tesla"},{"s":"NASDAQ:NVDA","d":"Nvidia"}]},{"title":"Indices","symbols":[{"s":"FOREXCOM:SPXUSD","d":"S&P 500"},{"s":"FOREXCOM:NSXUSD","d":"Nasdaq"}]},{"title":"Commodities","symbols":[{"s":"COMEX:GC1!","d":"Gold"},{"s":"COMEX:SI1!","d":"Silver"}]}]}
-</script></div></div>
-</section>
+</script></div></div></section>
 
-<section id="sec-charts" class="hidden"><div class="card">
-<h3>Advanced Charts</h3>
+<section id="sec-charts" class="hidden"><div class="card"><h3>Advanced Charts</h3>
 <select id="symbol" onchange="fetchCandles()"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option></select>
 <select id="tf" onchange="fetchCandles()"><option>1h</option><option selected>4h</option><option>1d</option></select>
 <label><input type="checkbox" id="showSMA" checked onchange="fetchCandles()" style="width:auto"> SMA 20/50</label>
@@ -96,8 +91,7 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn" onclick="paperTrade()">Weka Paper Trade</button><p id="paperMsg"></p>
 </div></section>
 
-<section id="sec-calc" class="hidden"><div class="card">
-<h3>Trading Calculator</h3>
+<section id="sec-calc" class="hidden"><div class="card"><h3>Trading Calculator</h3>
 <label>Balance</label><input id="bal" type="number" value="1000">
 <label>Risk %</label><input id="risk" type="number" value="1">
 <label>Stop Loss pips</label><input id="sl" type="number" value="20">
@@ -109,12 +103,10 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn2" onclick="checkRisk()">Angalia Risk</button><p id="riskOut"></p>
 </div></section>
 
-<section id="sec-coach" class="hidden"><div class="card">
-<h3>AI Trading Coach</h3><button class="btn" onclick="aiCoach()">Chambua</button><div id="aiOut"></div>
-</div></section>
+<section id="sec-coach" class="hidden"><div class="card"><h3>AI Trading Coach</h3>
+<button class="btn" onclick="aiCoach()">Chambua</button><div id="aiOut"></div></div></section>
 
-<section id="sec-journal" class="hidden"><div class="card">
-<h3>Trading Journal</h3>
+<section id="sec-journal" class="hidden"><div class="card"><h3>Trading Journal</h3>
 <label>Pair</label><input id="jPair">
 <label>Result</label><select id="jResult"><option>Win</option><option>Loss</option><option>Breakeven</option></select>
 <label>P/L</label><input id="jPL" type="number">
@@ -123,36 +115,30 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn" onclick="addTrade()">Hifadhi Trade</button><div id="journalList"></div>
 </div></section>
 
-<section id="sec-analytics" class="hidden"><div class="card">
-<h3>Analytics</h3><div id="analyticsOut"></div><div id="equity"></div>
-</div></section>
+<section id="sec-analytics" class="hidden"><div class="card"><h3>Analytics</h3>
+<div id="analyticsOut"></div><div id="equity"></div></div></section>
 
-<section id="sec-lab" class="hidden"><div class="card">
-<h3>Strategy Laboratory</h3>
+<section id="sec-lab" class="hidden"><div class="card"><h3>Strategy Laboratory</h3>
 <label>Strategy Name</label><input id="stratName">
 <select id="stratRule"><option value="sma">Price above SMA20 BUY</option><option value="rsi">RSI Strategy</option></select>
 <button class="btn" onclick="backtest()">Backtest</button>
 <button class="btn2" onclick="saveStrat()">Hifadhi Strategy</button>
-<div id="backOut"></div><div id="stratList"></div>
-</div></section>
+<div id="backOut"></div><div id="stratList"></div></div></section>
 
-<section id="sec-calendar" class="hidden"><div class="card">
-<h3>Economic Calendar</h3>
+<section id="sec-calendar" class="hidden"><div class="card"><h3>Economic Calendar</h3>
 <div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
 <script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
 {"colorTheme":"dark","width":"100%","height":"550","importanceFilter":"0,1"}
 </script></div></div></section>
 
-<section id="sec-psych" class="hidden"><div class="card">
-<h3>Trading Psychology</h3><div id="psychOut"></div>
+<section id="sec-psych" class="hidden"><div class="card"><h3>Trading Psychology</h3><div id="psychOut"></div>
 <label><input type="checkbox" id="d1" style="width:auto"> Nilifuata plan</label><br>
 <label><input type="checkbox" id="d2" style="width:auto"> Sikufanya revenge</label><br>
 <label><input type="checkbox" id="d3" style="width:auto"> Niliheshimu SL</label><br>
 <button class="btn2" onclick="discScore()">Discipline Score</button><p id="discOut"></p>
 </div></section>
 
-<section id="sec-prop" class="hidden"><div class="card">
-<h3>Prop Firm Tracker</h3>
+<section id="sec-prop" class="hidden"><div class="card"><h3>Prop Firm Tracker</h3>
 <label>Firm</label><input id="propFirm">
 <label>Account Size</label><input id="propSize" type="number" value="10000">
 <label>Target %</label><input id="propTarget" type="number" value="10">
@@ -162,8 +148,7 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn" onclick="propCalc()">Hesabu Progress</button><div id="propOut"></div>
 </div></section>
 
-<section id="sec-academy" class="hidden"><div class="card">
-<h3>Trading Academy</h3>
+<section id="sec-academy" class="hidden"><div class="card"><h3>Trading Academy</h3>
 <p>Lesson 1: Risk 1-2% kwa trade.</p><p>Lesson 2: Usifanye revenge trading.</p><p>Lesson 3: Journal ni mwalimu bora.</p>
 <p>1. Risk salama?</p><select id="q1"><option value="0">10%</option><option value="1">1-2%</option></select>
 <p>2. Baada ya hasara?</p><select id="q2"><option value="0">Trade tena</option><option value="1">Simama uchambue</option></select>
@@ -171,32 +156,48 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn" onclick="quiz()">Tuma Quiz</button><p id="quizOut"></p>
 </div></section>
 
-<section id="sec-groups" class="hidden"><div class="card">
-<h3>Groups</h3><label>Group Name</label><input id="gName">
-<button class="btn" onclick="createGroup()">Unda Group</button>
-<label>Join Code</label><input id="gCode">
-<button class="btn2" onclick="joinGroup()">Jiunge</button><div id="groupList"></div>
+<section id="sec-groups" class="hidden"><div class="card"><h3>Groups</h3>
+<label>Group Name</label><input id="gName"><button class="btn" onclick="createGroup()">Unda Group</button>
+<label>Join Code</label><input id="gCode"><button class="btn2" onclick="joinGroup()">Jiunge</button>
+<div id="groupList"></div></div></section>
+
+<section id="sec-challenges" class="hidden"><div class="card"><h3>Challenges</h3>
+<button class="btn2" onclick="renderLeader()">Leaderboard</button><div id="leaderOut"></div>
 </div></section>
 
-<section id="sec-challenges" class="hidden"><div class="card">
-<h3>Challenges</h3><button class="btn2" onclick="renderLeader()">Leaderboard</button><div id="leaderOut"></div>
-</div></section>
-
-<section id="sec-broker" class="hidden"><div class="card">
-<h3>Broker Integration</h3><p class="small">Demo only. Usiweke API key halisi.</p>
+<section id="sec-broker" class="hidden"><div class="card"><h3>Broker Integration</h3>
+<p class="small">Demo only. Usiweke API key halisi.</p>
 <select id="brokerSel"><option>MetaTrader 5</option><option>Exness</option><option>Deriv</option><option>Binance</option></select>
-<label>Demo Login</label><input id="brokerKey">
-<label>Server</label><input id="brokerServer">
+<label>Demo Login</label><input id="brokerKey"><label>Server</label><input id="brokerServer">
 <button class="btn" onclick="brokerConnect()">Hifadhi Demo</button><p id="brokerOut"></p>
 </div></section>
 
-<section id="sec-settings" class="hidden"><div class="card">
-<h3>Settings</h3><label>Name</label><input id="setName">
-<label>Email</label><input id="setEmail" disabled>
+<section id="sec-settings" class="hidden"><div class="card"><h3>Settings</h3>
+<label>Name</label><input id="setName"><label>Email</label><input id="setEmail" disabled>
 <label>New Password</label><input id="setPass" type="password">
-<label>Language</label><select><option>Kiswahili</option><option>English</option></select>
+<label>Twelve Data API Key</label><input id="tdKey" type="password">
+<label>Finnhub API Key</label><input id="fhKey" type="password">
 <button class="btn" onclick="saveSettings()">Hifadhi</button>
 <button class="btn2" onclick="deleteAccount()">Futa Akaunti</button><p id="setOut"></p>
+</div></section>
+
+<section id="sec-signals" class="hidden"><div class="card">
+<h3>🎯 AI Signals - Technical 60% + Fundamental 40%</h3>
+<p class="small">AI inachanganya chart na news. Signal si ahadi ya profit. Score ndogo ni WAIT.</p>
+<label>Twelve Data API Key</label>
+<input id="signalKey" type="password" placeholder="Key inahifadhiwa kwenye simu tu">
+<label>Finnhub API Key</label>
+<input id="finnhubKey" type="password" placeholder="Key inahifadhiwa kwenye simu tu">
+<label>Soko</label>
+<select id="signalMarket">
+<option value="all">Masoko Yote</option><option value="Forex">Forex</option>
+<option value="Metals">Gold na Silver</option><option value="Crypto">Crypto</option>
+<option value="Indices">Indices</option><option value="Stocks">Stocks</option>
+</select>
+<label>Timeframe</label>
+<select id="signalTf"><option value="1h">1H</option><option value="4h" selected>4H</option><option value="1day">1D</option></select>
+<button class="btn" onclick="scanSignals()">SCAN AI SIGNALS</button>
+<p id="signalStatus" class="small"></p><div id="signalList"></div>
 </div></section>
 </div>
 </div>
@@ -206,6 +207,7 @@ let DB=JSON.parse(localStorage.getItem('FM_DB')||'{"users":[],"trades":[],"group
 let user=JSON.parse(localStorage.getItem('FM_USER')||'null');
 let candles=[],lines=[],chart,series,sma20,sma50,eqChart,eqSeries;
 const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function save(){localStorage.setItem('FM_DB',JSON.stringify(DB));localStorage.setItem('FM_USER',JSON.stringify(user))}
 function hash(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'h'+h}
 function register(){let n=$('regName').value.trim(),e=$('regEmail').value.trim().toLowerCase(),p=$('regPass').value;
@@ -220,7 +222,9 @@ function logout(){user=null;save();location.reload()}
 function show(){if(!user)return;$('auth').classList.add('hidden');$('app').classList.remove('hidden');
 $('logoutBtn').style.display='block';$('userBox').innerText=user.name+' '+user.code;
 $('welcome').innerText='Karibu, '+user.name;$('myCode').innerText=user.code+' | '+user.email;
-$('setName').value=user.name;$('setEmail').value=user.email;renderAll()}
+$('setName').value=user.name;$('setEmail').value=user.email;
+let k=localStorage.getItem('TD_KEY')||'',f=localStorage.getItem('FINNHUB_KEY')||'';
+$('tdKey').value=k;$('signalKey').value=k;$('fhKey').value=f;$('finnhubKey').value=f;renderAll()}
 function go(id,el){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
 $('sec-'+id).classList.remove('hidden');document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
 function mine(){return DB.trades.filter(t=>t.ownerId===user.id)}
@@ -235,15 +239,14 @@ function checkRisk(){let loss=mine().filter(t=>t.date===new Date().toLocaleDateS
 $('riskOut').innerText=loss<=-+$('dailyLimit').value?'SIMAMA! Daily limit imefikiwa':'Sawa. Hasara leo $'+loss}
 function aiCoach(){let a=mine();if(a.length<3)return $('aiOut').innerText='Jaza trades 3+';
 let wr=Math.round(a.filter(t=>t.result==='Win').length/a.length*100);
-$('aiOut').innerHTML='Win Rate: '+wr+'%<br>Angalia emotion inayoleta hasara na fuata plan. Elimu tu, si ahadi ya faida.'}
+$('aiOut').innerHTML='Win Rate: '+wr+'%<br>Angalia emotion inayoleta hasara na fuata plan.'}
 async function backtest(){let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=80');
 let j=await r.json(),c=j.map(k=>+k[4]),wins=0,trades=0;
 for(let i=20;i<c.length-1;i++){let sma=c.slice(i-20,i).reduce((a,b)=>a+b,0)/20;
 if((c[i]>sma&&c[i+1]>c[i])||(c[i]<sma&&c[i+1]<c[i]))wins++;trades++}
 $('backOut').innerText='Trades '+trades+' Win Rate '+Math.round(wins/trades*100)+'%'}
 function saveStrat(){DB.strats.push({ownerId:user.id,name:$('stratName').value,rule:$('stratRule').value});save();renderAll()}
-function propCalc(){let size=+$('propSize').value,target=size*+$('propTarget').value/100;
-let pl=mine().reduce((s,t)=>s+t.pl,0);
+function propCalc(){let size=+$('propSize').value,target=size*+$('propTarget').value/100,pl=mine().reduce((s,t)=>s+t.pl,0);
 $('propOut').innerHTML='Target $'+target+'<br>Max DD $'+size*+$('propDD').value/100+'<br>Daily DD $'+size*+$('propDaily').value/100+'<br>Progress '+Math.max(0,Math.round(pl/target*100))+'%'}
 function discScore(){let s=[$('d1').checked,$('d2').checked,$('d3').checked].filter(Boolean).length;
 $('discOut').innerText='Discipline Score: '+Math.round(s/3*100)+'%'}
@@ -258,6 +261,8 @@ $('leaderOut').innerHTML=rows.map((r,i)=>'<div class="trade">#'+(i+1)+' '+r.name
 function brokerConnect(){$('brokerOut').innerText='Demo imehifadhiwa: '+$('brokerSel').value}
 function saveSettings(){user.name=$('setName').value;let u=DB.users.find(x=>x.id===user.id);
 if(u)u.name=user.name;if($('setPass').value.length>=6){user.pass=hash($('setPass').value);if(u)u.pass=user.pass}
+if($('tdKey').value)localStorage.setItem('TD_KEY',$('tdKey').value.trim());
+if($('fhKey').value)localStorage.setItem('FINNHUB_KEY',$('fhKey').value.trim());
 save();$('setOut').innerText='Settings zimehifadhiwa';show()}
 function deleteAccount(){if(!confirm('Futa akaunti?'))return;
 DB.users=DB.users.filter(u=>u.id!==user.id);DB.trades=DB.trades.filter(t=>t.ownerId!==user.id);user=null;save();location.reload()}
@@ -295,6 +300,150 @@ let l=chart.addLineSeries({color:'#f472b6',lineWidth:1});l.setData([{time:candle
 function clearLines(){lines.forEach(l=>chart.removeSeries(l));lines=[]}
 async function ticker(){try{let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]');
 let j=await r.json();$('ticker').innerHTML=j.map(x=>'<b>'+x.symbol+'</b> $'+(+x.price).toLocaleString()).join(' | ')}catch(e){}}
+
+/* AI SIGNALS v18 */
+const SYMBOLS=[
+{market:'Forex',name:'EUR/USD',td:'EUR/USD'},{market:'Forex',name:'GBP/USD',td:'GBP/USD'},
+{market:'Forex',name:'USD/JPY',td:'USD/JPY'},{market:'Forex',name:'USD/CHF',td:'USD/CHF'},
+{market:'Forex',name:'AUD/USD',td:'AUD/USD'},{market:'Forex',name:'USD/CAD',td:'USD/CAD'},
+{market:'Forex',name:'NZD/USD',td:'NZD/USD'},{market:'Forex',name:'EUR/JPY',td:'EUR/JPY'},
+{market:'Forex',name:'GBP/JPY',td:'GBP/JPY'},
+{market:'Metals',name:'Gold XAU/USD',td:'XAU/USD'},{market:'Metals',name:'Silver XAG/USD',td:'XAG/USD'},
+{market:'Crypto',name:'BTC/USD',binance:'BTCUSDT'},{market:'Crypto',name:'ETH/USD',binance:'ETHUSDT'},
+{market:'Crypto',name:'SOL/USD',binance:'SOLUSDT'},{market:'Crypto',name:'BNB/USD',binance:'BNBUSDT'},
+{market:'Crypto',name:'XRP/USD',binance:'XRPUSDT'},{market:'Crypto',name:'DOGE/USD',binance:'DOGEUSDT'},
+{market:'Indices',name:'US100 Nasdaq QQQ',td:'QQQ'},{market:'Indices',name:'US500 S&P SPY',td:'SPY'},
+{market:'Indices',name:'US30 Dow DIA',td:'DIA'},
+{market:'Stocks',name:'Apple AAPL',td:'AAPL'},{market:'Stocks',name:'Tesla TSLA',td:'TSLA'},
+{market:'Stocks',name:'Nvidia NVDA',td:'NVDA'},{market:'Stocks',name:'Microsoft MSFT',td:'MSFT'},
+{market:'Stocks',name:'Amazon AMZN',td:'AMZN'}
+];
+function sma(a,n){return a.slice(-n).reduce((x,y)=>x+y,0)/n}
+function ema(a,n){let k=2/(n+1),e=a[0];for(let i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e}
+function rsi(c){let g=0,l=0;for(let i=c.length-14;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}
+if(l===0)return 100;let rs=(g/14)/(l/14);return 100-100/(1+rs)}
+function analyze(name,market,data){
+let closes=data.map(x=>x.close),price=closes[closes.length-1];
+let s20=sma(closes,20),s50=sma(closes,50),r=rsi(closes);
+let macd=ema(closes,12)-ema(closes,26);
+let support=Math.min(...data.slice(-20).map(x=>x.low));
+let resistance=Math.max(...data.slice(-20).map(x=>x.high));
+let last=data[data.length-1],score=0,reasons=[];
+if(price>s20&&s20>s50){score+=30;reasons.push('Trend juu SMA20/50')}
+else if(price<s20&&s20<s50){score-=30;reasons.push('Trend chini SMA20/50')}
+else reasons.push('Trend haijulikani');
+if(r>55&&r<70){score+=20;reasons.push('RSI bullish '+r.toFixed(0))}
+else if(r<45&&r>30){score-=20;reasons.push('RSI bearish '+r.toFixed(0))}
+else if(r>=70){score-=10;reasons.push('RSI overbought '+r.toFixed(0))}
+else if(r<=30){score+=10;reasons.push('RSI oversold '+r.toFixed(0))}
+else reasons.push('RSI neutral '+r.toFixed(0));
+if(macd>0){score+=20;reasons.push('MACD bullish')}else{score-=20;reasons.push('MACD bearish')}
+let range=resistance-support||price*0.01;
+if(price-support<range*0.25){score+=15;reasons.push('Karibu na support')}
+else if(resistance-price<range*0.25){score-=15;reasons.push('Karibu na resistance')}
+if(last.close>last.open){score+=15;reasons.push('Candle ya mwisho bullish')}
+else{score-=15;reasons.push('Candle ya mwisho bearish')}
+let atr=data.slice(-14).reduce((s,x)=>s+(x.high-x.low),0)/14;
+let signal=score>=60?'BUY':score<=-60?'SELL':'WAIT';
+let sl=signal==='BUY'?price-atr:signal==='SELL'?price+atr:price;
+let tp=signal==='BUY'?price+atr*2:signal==='SELL'?price-atr*2:price;
+return{name,market,price,score,signal,confidence:Math.min(95,Math.abs(score)),sl,tp,reasons};
+}
+async function getCandles(sym,tf,key){
+if(sym.binance){
+let interval=tf==='1day'?'1d':tf;
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+sym.binance+'&interval='+interval+'&limit=80');
+let j=await r.json();return j.map(k=>({open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
+}
+let cacheKey='TD_'+sym.td+'_'+tf;
+let cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
+if(cached&&Date.now()-cached.time<15*60*1000)return cached.data;
+let url='https://api.twelvedata.com/time_series?symbol='+encodeURIComponent(sym.td)+'&interval='+tf+'&outputsize=80&apikey='+encodeURIComponent(key);
+let r=await fetch(url);let j=await r.json();
+if(!j.values)throw new Error(j.message||'Data haipatikani');
+let data=j.values.slice().reverse().map(v=>({open:+v.open,high:+v.high,low:+v.low,close:+v.close}));
+localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),data}));
+return data;
+}
+let NEWS_CACHE=null;
+async function getNews(key){
+if(NEWS_CACHE&&Date.now()-NEWS_CACHE.time<30*60*1000)return NEWS_CACHE.data;
+let all=[];
+for(let cat of ['general','forex','crypto']){
+try{
+let r=await fetch('https://finnhub.io/api/v1/news?category='+cat+'&token='+encodeURIComponent(key));
+let j=await r.json();
+if(Array.isArray(j))all=all.concat(j.slice(0,20));
+}catch(e){}
+}
+NEWS_CACHE={time:Date.now(),data:all};
+return all;
+}
+function fundamentalScore(sym,news){
+let text=news.map(n=>((n.headline||'')+' '+(n.summary||'')).toLowerCase()).join(' ');
+let score=0,reasons=[];
+let danger=['cpi','fomc','nonfarm','nfp','interest rate decision','inflation report'];
+let hasDanger=danger.some(w=>text.includes(w));
+if(hasDanger)reasons.push('News kubwa ipo: CPI/FOMC/NFP');
+let bullish=['rally','surge','gain','growth','strong','beat','record high','bullish'];
+let bearish=['fall','drop','crash','weak','miss','recession','bearish','selloff'];
+let b=bullish.filter(w=>text.includes(w)).length;
+let s=bearish.filter(w=>text.includes(w)).length;
+if(b>s){score+=40;reasons.push('News sentiment bullish')}
+else if(s>b){score-=40;reasons.push('News sentiment bearish')}
+else reasons.push('News sentiment neutral');
+if(sym.market==='Metals'&&text.includes('dollar')&&text.includes('strong')){
+score-=30;reasons.push('Dollar ina nguvu, presha kwa Gold');
+}
+if(sym.market==='Metals'&&text.includes('dollar')&&text.includes('weak')){
+score+=30;reasons.push('Dollar dhaifu, nguvu kwa Gold');
+}
+return{score:Math.max(-100,Math.min(100,score)),reasons,hasDanger};
+}
+async function scanSignals(){
+let key=$('signalKey').value.trim();
+if(key)localStorage.setItem('TD_KEY',key);
+let fkey=$('finnhubKey').value.trim()||localStorage.getItem('FINNHUB_KEY')||'';
+if(fkey)localStorage.setItem('FINNHUB_KEY',fkey);
+$('signalStatus').innerText='Inasoma news za Fundamental...';
+let news=fkey?await getNews(fkey):[];
+let market=$('signalMarket').value,tf=$('signalTf').value;
+let list=SYMBOLS.filter(s=>market==='all'||s.market===market);
+if(list.some(s=>s.td)&&!key)return alert('Weka Twelve Data API Key kwanza');
+$('signalList').innerHTML='';let results=[];
+for(let i=0;i<list.length;i++){
+let sym=list[i];
+$('signalStatus').innerText='Inachambua '+(i+1)+'/'+list.length+': '+sym.name;
+try{
+let data=await getCandles(sym,tf,key);
+if(data.length>=50){
+let tech=analyze(sym.name,sym.market,data);
+let fund=fundamentalScore(sym,news);
+let finalScore=Math.round(tech.score*0.6+fund.score*0.4);
+let finalSignal=finalScore>=50?'BUY':finalScore<=-50?'SELL':'WAIT';
+if(fund.hasDanger&&Math.abs(finalScore)<80)finalSignal='WAIT';
+let atr=data.slice(-14).reduce((s,x)=>s+(x.high-x.low),0)/14;
+let sl=finalSignal==='BUY'?tech.price-atr:finalSignal==='SELL'?tech.price+atr:tech.price;
+let tp=finalSignal==='BUY'?tech.price+atr*2:finalSignal==='SELL'?tech.price-atr*2:tech.price;
+results.push({...tech,score:finalScore,signal:finalSignal,sl,tp,
+confidence:Math.min(95,Math.abs(finalScore)),
+reasons:[...tech.reasons,'Fundamental: '+fund.reasons.join(', ')]});
+}
+}catch(e){
+results.push({name:sym.name,market:sym.market,signal:'WAIT',score:0,confidence:0,price:0,sl:0,tp:0,reasons:['Data haipatikani: '+e.message]});
+}
+if(sym.td&&i<list.length-1)await sleep(8000);
+}
+results.sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
+$('signalStatus').innerText='Imemaliza. Technical 60% + Fundamental 40%';
+$('signalList').innerHTML=results.map(r=>{
+let cls=r.signal==='BUY'?'buy':r.signal==='SELL'?'sell':'wait';
+return '<div class="signal"><b>'+r.name+'</b> <span class="small">'+r.market+'</span><br>'+
+'<span class="'+cls+'">'+r.signal+'</span> Confidence '+r.confidence+'% Score '+r.score+'<br>'+
+'Entry: '+r.price+'<br>Stop Loss: '+r.sl+'<br>Take Profit: '+r.tp+'<br>'+
+'<span class="small">'+r.reasons.join(' | ')+'</span></div>';
+}).join('');
+}
 initChart();fetchCandles();ticker();setInterval(()=>{fetchCandles();ticker()},30000);show();
 </script>
 </body>
