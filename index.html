@@ -1,252 +1,301 @@
 <!DOCTYPE html>
 <html lang="sw">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Financial Markets v12.1 - Login Kwanza</title>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FINANCIAL MARKETS v16</title>
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
-:root{--bg:#07111f;--panel:#101d33;--line:#243653;--text:#edf4ff;--muted:#9aabc4;--green:#22c55e;--red:#fb7185}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#13284a 0,#07111f 45%);color:var(--text);font:15px system-ui,Segoe UI,Arial}
-header{padding:24px 16px 28px;text-align:center;background:linear-gradient(120deg,#087f5b,#0369a1,#6d28d9);border-radius:0 0 24px 24px;position:relative}
-header h1{font-size:clamp(20px,4vw,30px);margin:0}header p{margin:7px 0 0;font-size:13px;opacity:.9}
-.langsel{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:20px;padding:6px 8px;font-size:12px}
-main{max-width:1050px;margin:-12px auto 30px;padding:0 13px}.card{background:rgba(16,29,51,.97);border:1px solid var(--line);border-radius:17px;padding:16px;margin:13px 0;box-shadow:0 12px 28px #0003}
-h2{font-size:17px;margin:0 0 12px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-label{display:block;font-size:12px;color:#b8c9e2;font-weight:700;margin:10px 0 5px}
-input,select{width:100%;border:1px solid #304563;border-radius:10px;background:#081426;color:var(--text);padding:11px;font:inherit;min-width:0}
-button{border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer;color:#06111f;background:linear-gradient(90deg,#34d399,#38bdf8)}
-button.secondary{background:#1c3150;color:var(--text);border:1px solid #38516f}button.danger{background:#7f1d1d;color:#fff;border:1px solid #be5656}
-button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}
-.notice{border:1px solid #8a5b13;background:#382708;color:#ffdf9a;padding:11px;border-radius:11px;font-size:12px;line-height:1.5;margin-top:10px}
-.good{border-color:#187b4a;background:#092b20;color:#b9f6d0}.bad{border-color:#a33b4a;background:#35121b;color:#ffd0d6}
-.result{display:none;margin-top:13px;padding:14px;border:1px solid var(--green);border-radius:13px;background:#071729}
-.big{font-size:32px;font-weight:900;color:#6ee7b7}.rows{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.row{background:#0b1a2e;border:1px solid #1d3552;border-radius:9px;padding:9px}.row span{display:block;color:var(--muted);font-size:11px}.row b{font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#09172a;border:1px solid var(--line);border-radius:11px;padding:10px;text-align:center}.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}
-.item{background:#09172a;border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0;font-size:13px}.item .actions{margin-top:8px}.pill{font-size:11px;border-radius:20px;padding:3px 8px;background:#243653}
-.strength{height:8px;border-radius:10px;background:#1e2a4a;margin-top:6px;overflow:hidden}.strength div{height:100%;transition:width .3s}
-.offline-bar{background:#f59e0b;color:#000;text-align:center;padding:8px;font-weight:800;font-size:13px;display:none}
-.charts{display:grid;gap:10px}.charts.c1{grid-template-columns:1fr}.charts.c2{grid-template-columns:1fr 1fr}.charts.c4{grid-template-columns:1fr 1fr}
-.chartbox{background:#081426;border:1px solid var(--line);border-radius:12px;overflow:hidden}.chartbox h4{margin:0;padding:10px;font-size:13px;background:#1c3150}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
-@media(max-width:620px){.grid{grid-template-columns:1fr 1fr}.rows{grid-template-columns:1fr 1fr}.charts.c2,.charts.c4{grid-template-columns:1fr}}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#0b1220;color:#e5e7eb;display:flex;min-height:100vh}
+.sidebar{width:230px;background:#0f172a;padding:16px;position:fixed;top:0;bottom:0;left:0;overflow:auto}
+.sidebar span{color:#22c55e}
+.nav{display:block;width:100%;text-align:left;background:none;color:#cbd5e1;border:0;padding:11px;border-radius:10px;cursor:pointer}
+.nav.active,.nav:hover{background:#1e293b;color:#fff}
+.main{flex:1;margin-left:230px;padding:18px;max-width:1200px}
+@media(max-width:800px){.sidebar{width:64px}.sidebar b{display:none}.main{margin-left:64px}}
+.card{background:#111c33;border:1px solid #1e293b;border-radius:16px;padding:16px;margin-bottom:14px}
+.btn{background:#22c55e;border:0;padding:10px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+.btn2{background:#1e293b;color:#fff;border:1px solid #334155;padding:10px 14px;border-radius:10px;cursor:pointer}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:#fff;margin:6px 0}
+label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;color:#94a3b8}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:600px){.kpi{grid-template-columns:1fr 1fr}}
+.kpi div{background:#0f172a;padding:14px;border-radius:12px}
+#chart,#equity{height:340px;background:#000;border-radius:12px}
+.trade{border-bottom:1px solid #1e293b;padding:10px 0}
 </style>
 </head>
 <body>
-<div id="offlineBar" class="offline-bar">📴 Uko Offline — App inafanya kazi, ita-sync ukipata mtandao.</div>
-<header>
-<select class="langsel" id="langSel" onchange="setLang(this.value)"><option value="sw">🌍 Kiswahili</option><option value="en">🇺🇸 English</option><option value="fr">🇫🇷 Français</option><option value="es">🇪🇸 Español</option><option value="pt">🇧🇷 Português</option><option value="ar">🇸🇦 العربية</option><option value="zh">🇨🇳 中文</option><option value="hi">🇮🇳 हिन्दी</option><option value="am">🇪🇹 Amharic</option><option value="yo">🇳🇬 Yoruba</option><option value="ha">🇳🇬 Hausa</option><option value="de">🇩🇪 Deutsch</option></select>
-<h1>📊 <span data-t="title">FINANCIAL MARKETS v12.1</span></h1><p data-t="subtitle">Login Kwanza • Risk Calculator Sahihi • Team Live • Bei Halisi Yote • Lugha 12 • Offline</p></header>
-
-<!-- AUTH - INAONEKANA DAIMA -->
-<div style="max-width:1050px;margin:-12px auto 0;padding:0 13px">
-<section class="card" id="authCard">
-<h2>🔐 <span data-t="authTitle">Login Halisi</span></h2>
-<p class="hint" data-t="authDesc">Email + Username + Password Strongest. Lazima uingie kwanza ili uone yaliyomo.</p>
-<label>👤 Username</label><input id="authUsername" placeholder="joseph_trader">
-<label>📧 Email</label><input id="authEmail" type="email" placeholder="joseph@gmail.com">
-<label>🔑 Password — Strongest</label><input id="authPassword" type="password" placeholder="Herufi 8+, A-Z, a-z, 0-9, ! @ #" oninput="checkStrength(this.value)">
-<div class="strength"><div id="strengthBar" style="width:0%;background:#fb7185"></div></div><p id="strengthText" class="hint">Password: 8+, kubwa, ndogo, namba, alama</p>
-<div class="actions"><button class="secondary" onclick="registerUser()">✨ Tengeneza Account</button><button onclick="loginUser()">🔓 Ingia</button></div>
-<button class="secondary" style="width:100%;margin-top:8px" onclick="forgotPassword()">❓ Nimesahau Password</button>
-<div style="background:#081426;border:1px dashed #22c55e;border-radius:11px;padding:12px;margin-top:12px">
-<b>📱 Verification ya Namba</b><p class="hint">Weka namba ya Tanzania, tutakutumia Code.</p>
-<label>Namba (+255...)</label><input id="phoneNumber" placeholder="+255705692112">
-<div id="recaptcha-container" style="margin-top:8px"></div>
-<button class="secondary" style="width:100%;margin-top:8px" onclick="sendPhoneCode()">📩 TUMA CODE</button>
-<label>Code (6 tarakimu)</label><input id="phoneCode" placeholder="121212">
-<button class="secondary" style="width:100%" onclick="verifyPhoneCode()">✅ THIBITISHA CODE</button>
-<p id="phoneStatus" class="hint">Kwa namba ya kujaribu, tumia Code uliyoweka kwenye Firebase (121212).</p></div>
-<p id="authStatus" class="hint" style="color:#fb7185">Haujaingia bado — Ingia ili uone app.</p>
-</section>
-<section class="card" id="userCard" style="display:none"><h2>👋 Karibu, <span id="userDisplay">—</span></h2><p id="userEmailShow" class="hint"></p><button class="danger" style="width:100%" onclick="logoutUser()">🚪 Toka (Logout)</button></section>
-<p id="loginGate" style="text-align:center;color:#fb7185;font-weight:800;padding:14px;background:#35121b;border:1px solid #a33b4a;border-radius:11px">🔒 Ingia kwanza ili uone Calculator, Team, Chart na History.</p>
+<div class="sidebar">
+<h2>FINANCIAL <span>MARKETS</span></h2><p class="small">v16 FULL 16/16</p><br>
+<button class="nav active" onclick="go('home',this)">🏠 <b>1. Home</b></button>
+<button class="nav" onclick="go('markets',this)">📈 <b>2. Live Markets</b></button>
+<button class="nav" onclick="go('charts',this)">📊 <b>3. Charts</b></button>
+<button class="nav" onclick="go('calc',this)">🧮 <b>4. Calculator</b></button>
+<button class="nav" onclick="go('coach',this)">🤖 <b>5. AI Coach</b></button>
+<button class="nav" onclick="go('journal',this)">📓 <b>6. Journal</b></button>
+<button class="nav" onclick="go('analytics',this)">📉 <b>7. Analytics</b></button>
+<button class="nav" onclick="go('lab',this)">🧪 <b>8. Strategy Lab</b></button>
+<button class="nav" onclick="go('calendar',this)">🗓️ <b>9. Calendar</b></button>
+<button class="nav" onclick="go('psych',this)">🧠 <b>10. Psychology</b></button>
+<button class="nav" onclick="go('prop',this)">🏆 <b>11. Prop Firm</b></button>
+<button class="nav" onclick="go('academy',this)">🎓 <b>12. Academy</b></button>
+<button class="nav" onclick="go('groups',this)">👥 <b>13. Groups</b></button>
+<button class="nav" onclick="go('challenges',this)">⚔️ <b>14. Challenges</b></button>
+<button class="nav" onclick="go('broker',this)">🔌 <b>15. Broker</b></button>
+<button class="nav" onclick="go('settings',this)">⚙️ <b>16. Settings</b></button>
+<br><div id="userBox" class="small"></div>
+<button class="btn2" id="logoutBtn" onclick="logout()" style="display:none;width:100%">Toka</button>
 </div>
 
-<!-- YALIYOMO - YAMEFICHWA HADI LOGIN -->
-<main id="mainContent" style="display:none">
-
-<section class="card"><h2>👥 Team Account — Kila Team Inaona Yake Tu</h2>
-<div class="grid"><div><label>Team Code</label><input id="teamCode" placeholder="TEAM-JOSEPH-2026"></div><div><label>Password ya Team</label><input id="teamPassword" type="password" placeholder="Password ya Team"></div></div>
-<div class="actions"><button class="secondary" onclick="createTeam()">✨ Tengeneza Team</button><button onclick="joinTeam()">🚪 Ingia Team</button></div>
-<p id="teamInfo" class="hint">Solo — History ni yako peke yako.</p>
-<div class="notice good">🔒 Sheria Kali: Kila Team inaona yake tu. Bila Login + Team Password, mtu wa nje hawezi kuona chochote.</div></section>
-
-<section class="card">
-<h2>🧮 Advanced Trade Calculator</h2>
-<div class="grid">
- <div><label>Market / Instrument</label><select id="market">
-  <optgroup label="Forex"><option value="EURUSD">EUR/USD</option><option value="GBPUSD">GBP/USD</option><option value="USDJPY">USD/JPY</option><option value="USDCHF">USD/CHF</option><option value="AUDUSD">AUD/USD</option><option value="USDCAD">USD/CAD</option><option value="NZDUSD">NZD/USD</option><option value="EURJPY">EUR/JPY</option><option value="GBPJPY">GBP/JPY</option></optgroup>
-  <optgroup label="Metals"><option value="XAUUSD">Gold (XAU/USD)</option><option value="XAGUSD">Silver (XAG/USD)</option></optgroup>
-  <optgroup label="Crypto"><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option><option value="BNBUSDT">BNB (BNB/USDT)</option><option value="XRPUSDT">XRP (XRP/USDT)</option><option value="DOGEUSDT">Dogecoin (DOGE/USDT)</option></optgroup>
-  <optgroup label="Stocks / ETFs"><option value="AAPL">Apple</option><option value="TSLA">Tesla</option><option value="NVDA">Nvidia</option><option value="MSFT">Microsoft</option><option value="AMZN">Amazon</option><option value="SPY">SPY ETF</option><option value="QQQ">QQQ ETF</option></optgroup>
- </select></div>
- <div><label>Direction</label><select id="direction"><option value="BUY">BUY / Nunua</option><option value="SELL">SELL / Uza</option></select></div>
- <div><label>Account Balance ($)</label><input id="balance" type="number" min="0.01" step="any" value="1000"></div>
- <div><label>Risk (%)</label><input id="risk" type="number" min="0.01" max="10" step="any" value="1"></div>
- <div><label>Entry Price</label><input id="entry" type="number" min="0" step="any" placeholder="Weka bei ya entry"></div>
- <div><label>Stop Loss distance (pips / points / $)</label><input id="slDist" type="number" min="0" step="any" value="20"></div>
- <div><label>Take Profit distance (pips / points / $)</label><input id="tpDist" type="number" min="0" step="any" value="40"></div>
- <div><label>Contract / pip value (USD kwa 1 lot)</label><input id="valuePerUnit" type="number" min="0.000001" step="any" placeholder="Tumia specs za broker"></div>
- <div><label>Lot step</label><input id="lotStep" type="number" min="0.000001" step="any" value="0.01"></div>
- <div><label>Minimum lot</label><input id="minLot" type="number" min="0.000001" step="any" value="0.01"></div>
- <div><label>Maximum lot</label><input id="maxLot" type="number" min="0.000001" step="any" value="100"></div>
- <div><label>Leverage (makadirio ya margin)</label><input id="leverage" type="number" min="1" step="1" value="100"></div>
+<div class="main">
+<div id="auth" class="card">
+<h2>Karibu FINANCIAL MARKETS v16</h2>
+<label>Jina</label><input id="regName">
+<label>Email</label><input id="regEmail">
+<label>Password</label><input id="regPass" type="password">
+<button class="btn" onclick="register()">Jisajili</button>
+<button class="btn2" onclick="login()">Ingia</button>
+<p id="authMsg" class="small"></p>
 </div>
-<p class="hint">Muhimu: “Contract / pip value” ni USD kwa kila pip/point ya lot 1. Iweke kulingana na broker wako.</p>
-<div class="actions"><button id="calcBtn">KOKOTOA LOT SIZE</button><button class="secondary" id="loadSpec">Weka mfano wa specs</button></div>
-<div id="calcError" class="notice bad" style="display:none"></div>
-<div id="result" class="result"></div>
-<div class="notice">Calculator ni chombo cha kupanga risk, si ushauri wa uwekezaji. Thibitisha lot kwenye broker.</div>
-</section>
 
-<section class="card">
-<h2>📡 Market Price Lookup — Masoko YOTE</h2>
-<div class="grid">
-<div><label>Chagua Soko</label><select id="priceSymbol"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option><option>XRPUSDT</option><option>DOGEUSDT</option><option>AAPL</option><option>TSLA</option><option>NVDA</option><option>MSFT</option><option>AMZN</option><option>SPY</option><option>QQQ</option><option>EURUSD</option><option>GBPUSD</option><option>XAUUSD</option><option>XAGUSD</option></select></div>
-<div><label>Bei ya sasa</label><input id="price" readonly placeholder="Bonyeza PATA BEI"></div>
+<div id="app" class="hidden">
+<section id="sec-home">
+<div class="card"><h2 id="welcome"></h2><p id="myCode" class="small"></p></div>
+<div class="kpi">
+<div>Paper Balance<h2 id="kBal"></h2></div><div>Win Rate<h2 id="kWin"></h2></div>
+<div>Profit Factor<h2 id="kPF"></h2></div><div>Max Drawdown<h2 id="kDD"></h2></div>
+<div>Total P/L<h2 id="kPL"></h2></div><div>Trades<h2 id="kTrades"></h2></div>
+<div>Discipline<h2 id="kDisc"></h2></div><div>Academy<h2 id="kQuiz"></h2></div>
 </div>
-<div class="actions"><button id="fetchPrice">PATA BEI HALISI</button><button class="secondary" id="usePrice">Tumia kama Entry</button></div>
-<p id="priceStatus" class="hint">Crypto: Binance + CoinGecko • Stocks/ETF: Stooq • Forex/Gold: Deriv.</p>
+<div class="card"><h3>Notifications</h3><div id="notifs"></div></div>
 </section>
 
-<section class="card">
-<h2>📈 TradingView Charts — 1 / 2 / 4</h2>
-<label>Chart ngapi?</label><select id="chartCount" onchange="renderCharts()"><option value="1">1 Chart</option><option value="2">2 Charts</option><option value="4">4 Charts</option></select>
-<div class="grid"><div><label>Chart 1</label><select id="chartSymbol"><option value="OANDA:EURUSD">EUR/USD</option><option value="OANDA:GBPUSD">GBP/USD</option><option value="OANDA:USDJPY">USD/JPY</option><option value="OANDA:XAUUSD">Gold</option><option value="BINANCE:BTCUSDT">Bitcoin</option><option value="BINANCE:ETHUSDT">Ethereum</option><option value="NASDAQ:TSLA">Tesla</option><option value="NASDAQ:AAPL">Apple</option><option value="NASDAQ:NVDA">Nvidia</option><option value="TVC:US100">Nasdaq 100</option></select></div><div><label>Chart 2</label><select id="chartSymbol2"><option value="BINANCE:BTCUSDT">Bitcoin</option><option value="OANDA:XAUUSD">Gold</option><option value="OANDA:EURUSD">EUR/USD</option><option value="NASDAQ:TSLA">Tesla</option></select></div></div>
-<div class="grid"><div><label>Chart 3</label><select id="chartSymbol3"><option value="OANDA:XAUUSD">Gold</option><option value="BINANCE:ETHUSDT">Ethereum</option><option value="NASDAQ:AAPL">Apple</option></select></div><div><label>Chart 4</label><select id="chartSymbol4"><option value="NASDAQ:TSLA">Tesla</option><option value="TVC:US100">Nasdaq 100</option><option value="OANDA:GBPUSD">GBP/USD</option></select></div></div>
-<div class="actions"><button id="loadChart">FUNGUA / BADILISHA CHARTS</button></div>
-<div class="charts c1" id="chartsBox"></div>
+<section id="sec-markets" class="hidden">
+<div class="card"><h3>Live Markets</h3><div id="ticker">Loading...</div></div>
+<div class="card"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+{"colorTheme":"dark","showChart":true,"width":"100%","height":"500","tabs":[{"title":"Stocks","symbols":[{"s":"NASDAQ:AAPL","d":"Apple"},{"s":"NASDAQ:TSLA","d":"Tesla"},{"s":"NASDAQ:NVDA","d":"Nvidia"}]},{"title":"Indices","symbols":[{"s":"FOREXCOM:SPXUSD","d":"S&P 500"},{"s":"FOREXCOM:NSXUSD","d":"Nasdaq"}]},{"title":"Commodities","symbols":[{"s":"COMEX:GC1!","d":"Gold"},{"s":"COMEX:SI1!","d":"Silver"}]}]}
+</script></div></div>
 </section>
 
-<section class="card">
-<h2>🛡️ Risk Rules</h2>
-<div class="grid"><div><label>Maximum daily loss (%)</label><input id="dailyLimit" type="number" min="0.1" max="100" value="3"></div><div><label>Maximum risk per trade (%)</label><input id="riskLimit" type="number" min="0.1" max="100" value="2"></div></div>
-<div id="riskStatus" class="notice good">Weka maelezo ya trade ili kuangalia risk.</div>
-</section>
+<section id="sec-charts" class="hidden"><div class="card">
+<h3>Advanced Charts</h3>
+<select id="symbol" onchange="fetchCandles()"><option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option></select>
+<select id="tf" onchange="fetchCandles()"><option>1h</option><option selected>4h</option><option>1d</option></select>
+<label><input type="checkbox" id="showSMA" checked onchange="fetchCandles()" style="width:auto"> SMA 20/50</label>
+<span id="livePrice"></span><div id="chart"></div>
+<button class="btn2" onclick="addLine()">Horizontal Line</button>
+<button class="btn2" onclick="clearLines()">Futa Mistari</button>
+<h3 style="margin-top:16px">Paper Trade</h3>
+<label>Symbol</label><input id="ptSymbol" value="BTC/USD">
+<label>Direction</label><select id="ptDir"><option>BUY</option><option>SELL</option></select>
+<label>Amount</label><input id="ptAmt" type="number" value="100">
+<label>Result</label><select id="ptResult"><option>Win</option><option>Loss</option></select>
+<button class="btn" onclick="paperTrade()">Weka Paper Trade</button><p id="paperMsg"></p>
+</div></section>
 
-<section class="card">
-<h2>📜 Trade Journal</h2>
-<div class="stats"><div class="stat"><b id="total">0</b><span>Trades</span></div><div class="stat"><b id="winrate">0%</b><span>Win rate</span></div><div class="stat"><b id="net">0</b><span>Net R</span></div></div>
-<div class="actions"><button class="secondary" id="export">PAKUA CSV</button><button class="secondary" id="backup">HIFADHI BACKUP JSON</button><button class="secondary" id="restoreBtn">REJESHA BACKUP</button><button class="danger" id="clear">FUTA HISTORIA</button></div>
-<input id="restoreFile" type="file" accept="application/json" hidden>
-<div id="history"></div>
-</section>
-<footer>Financial Markets v12.1 • Login Kwanza • Calculator sahihi + Team + Lugha + Live All + Offline</footer>
-</main>
+<section id="sec-calc" class="hidden"><div class="card">
+<h3>Trading Calculator</h3>
+<label>Balance</label><input id="bal" type="number" value="1000">
+<label>Risk %</label><input id="risk" type="number" value="1">
+<label>Stop Loss pips</label><input id="sl" type="number" value="20">
+<label>Take Profit pips</label><input id="tp" type="number" value="40">
+<label>Pip Value</label><input id="pip" type="number" value="10">
+<label>Leverage</label><select id="lev"><option>100</option><option>500</option><option>1000</option></select>
+<button class="btn" onclick="calc()">Hesabu</button><div id="calcOut"></div>
+<label>Daily Loss Limit</label><input id="dailyLimit" type="number" value="50">
+<button class="btn2" onclick="checkRisk()">Angalia Risk</button><p id="riskOut"></p>
+</div></section>
+
+<section id="sec-coach" class="hidden"><div class="card">
+<h3>AI Trading Coach</h3><button class="btn" onclick="aiCoach()">Chambua</button><div id="aiOut"></div>
+</div></section>
+
+<section id="sec-journal" class="hidden"><div class="card">
+<h3>Trading Journal</h3>
+<label>Pair</label><input id="jPair">
+<label>Result</label><select id="jResult"><option>Win</option><option>Loss</option><option>Breakeven</option></select>
+<label>P/L</label><input id="jPL" type="number">
+<label>Emotion</label><select id="jEmo"><option>Calm</option><option>FOMO</option><option>Revenge</option><option>Fear</option><option>Greedy</option></select>
+<label>Note</label><textarea id="jNote"></textarea>
+<button class="btn" onclick="addTrade()">Hifadhi Trade</button><div id="journalList"></div>
+</div></section>
+
+<section id="sec-analytics" class="hidden"><div class="card">
+<h3>Analytics</h3><div id="analyticsOut"></div><div id="equity"></div>
+</div></section>
+
+<section id="sec-lab" class="hidden"><div class="card">
+<h3>Strategy Laboratory</h3>
+<label>Strategy Name</label><input id="stratName">
+<select id="stratRule"><option value="sma">Price above SMA20 BUY</option><option value="rsi">RSI Strategy</option></select>
+<button class="btn" onclick="backtest()">Backtest</button>
+<button class="btn2" onclick="saveStrat()">Hifadhi Strategy</button>
+<div id="backOut"></div><div id="stratList"></div>
+</div></section>
+
+<section id="sec-calendar" class="hidden"><div class="card">
+<h3>Economic Calendar</h3>
+<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+{"colorTheme":"dark","width":"100%","height":"550","importanceFilter":"0,1"}
+</script></div></div></section>
+
+<section id="sec-psych" class="hidden"><div class="card">
+<h3>Trading Psychology</h3><div id="psychOut"></div>
+<label><input type="checkbox" id="d1" style="width:auto"> Nilifuata plan</label><br>
+<label><input type="checkbox" id="d2" style="width:auto"> Sikufanya revenge</label><br>
+<label><input type="checkbox" id="d3" style="width:auto"> Niliheshimu SL</label><br>
+<button class="btn2" onclick="discScore()">Discipline Score</button><p id="discOut"></p>
+</div></section>
+
+<section id="sec-prop" class="hidden"><div class="card">
+<h3>Prop Firm Tracker</h3>
+<label>Firm</label><input id="propFirm">
+<label>Account Size</label><input id="propSize" type="number" value="10000">
+<label>Target %</label><input id="propTarget" type="number" value="10">
+<label>Max Drawdown %</label><input id="propDD" type="number" value="10">
+<label>Daily Drawdown %</label><input id="propDaily" type="number" value="5">
+<label>Trading Days</label><input id="propDays" type="number" value="0">
+<button class="btn" onclick="propCalc()">Hesabu Progress</button><div id="propOut"></div>
+</div></section>
+
+<section id="sec-academy" class="hidden"><div class="card">
+<h3>Trading Academy</h3>
+<p>Lesson 1: Risk 1-2% kwa trade.</p><p>Lesson 2: Usifanye revenge trading.</p><p>Lesson 3: Journal ni mwalimu bora.</p>
+<p>1. Risk salama?</p><select id="q1"><option value="0">10%</option><option value="1">1-2%</option></select>
+<p>2. Baada ya hasara?</p><select id="q2"><option value="0">Trade tena</option><option value="1">Simama uchambue</option></select>
+<p>3. Stop Loss ni ya nini?</p><select id="q3"><option value="0">Faida haraka</option><option value="1">Kuzuia hasara</option></select>
+<button class="btn" onclick="quiz()">Tuma Quiz</button><p id="quizOut"></p>
+</div></section>
+
+<section id="sec-groups" class="hidden"><div class="card">
+<h3>Groups</h3><label>Group Name</label><input id="gName">
+<button class="btn" onclick="createGroup()">Unda Group</button>
+<label>Join Code</label><input id="gCode">
+<button class="btn2" onclick="joinGroup()">Jiunge</button><div id="groupList"></div>
+</div></section>
+
+<section id="sec-challenges" class="hidden"><div class="card">
+<h3>Challenges</h3><button class="btn2" onclick="renderLeader()">Leaderboard</button><div id="leaderOut"></div>
+</div></section>
+
+<section id="sec-broker" class="hidden"><div class="card">
+<h3>Broker Integration</h3><p class="small">Demo only. Usiweke API key halisi.</p>
+<select id="brokerSel"><option>MetaTrader 5</option><option>Exness</option><option>Deriv</option><option>Binance</option></select>
+<label>Demo Login</label><input id="brokerKey">
+<label>Server</label><input id="brokerServer">
+<button class="btn" onclick="brokerConnect()">Hifadhi Demo</button><p id="brokerOut"></p>
+</div></section>
+
+<section id="sec-settings" class="hidden"><div class="card">
+<h3>Settings</h3><label>Name</label><input id="setName">
+<label>Email</label><input id="setEmail" disabled>
+<label>New Password</label><input id="setPass" type="password">
+<label>Language</label><select><option>Kiswahili</option><option>English</option></select>
+<button class="btn" onclick="saveSettings()">Hifadhi</button>
+<button class="btn2" onclick="deleteAccount()">Futa Akaunti</button><p id="setOut"></p>
+</div></section>
+</div>
+</div>
+
 <script>
-const FIREBASE_CONFIG={apiKey:"AIzaSyCQe-HzDUG5q_zE9l-gAKxW4OYRhBarVrM",authDomain:"financial-markets-calculator.firebaseapp.com",databaseURL:"https://financial-markets-calculator-default-rtdb.firebaseio.com",projectId:"financial-markets-calculator",storageBucket:"financial-markets-calculator.firebasestorage.app",messagingSenderId:"869858965503",appId:"1:869858965503:web:662e22e883af97cd3159ca"};
-let db=null,auth=null; try{firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database();auth=firebase.auth();}catch(e){}
+let DB=JSON.parse(localStorage.getItem('FM_DB')||'{"users":[],"trades":[],"groups":[],"strats":[]}');
+let user=JSON.parse(localStorage.getItem('FM_USER')||'null');
+let candles=[],lines=[],chart,series,sma20,sma50,eqChart,eqSeries;
 const $=id=>document.getElementById(id);
-const STORE='fm_v12_trades';
-const fmt=(n,d=2)=>Number(n).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
-function teamId(){let t=JSON.parse(localStorage.getItem('fmc_team')||'null');return t?t.code:null;}
-function updateOnline(){let on=navigator.onLine;$('offlineBar').style.display=on?'none':'block';if(on)syncOfflineQueue();}
-window.addEventListener('online',updateOnline);window.addEventListener('offline',updateOnline);updateOnline();
-function queueOffline(item){let q=JSON.parse(localStorage.getItem('fmc_offline_q')||'[]');q.push(item);localStorage.setItem('fmc_offline_q',JSON.stringify(q));}
-function syncOfflineQueue(){let q=JSON.parse(localStorage.getItem('fmc_offline_q')||'[]');if(!q.length||!db||!teamId())return;q.forEach(h=>{db.ref('teams/'+teamId()+'/history').push(h);});localStorage.removeItem('fmc_offline_q');}
-const T={sw:{title:"FINANCIAL MARKETS v12.1",subtitle:"Login Kwanza • Risk Calculator Sahihi • Team Live • Bei Halisi Yote • Lugha 12 • Offline",authTitle:"Login Halisi",authDesc:"Email + Username + Password Strongest. Lazima uingie kwanza ili uone yaliyomo."},en:{title:"FINANCIAL MARKETS v12.1",subtitle:"Login First • Accurate Calculator • Live Team • Live Prices All • 12 Languages • Offline",authTitle:"Real Login",authDesc:"Email + Username + Strongest Password. Login first to see content."},fr:{title:"MARCHÉS FINANCIERS v12.1",subtitle:"Login d'abord • Calculateur Précis • Équipe Live",authTitle:"Vrai Login",authDesc:"Email + Nom + Mot de passe fort. Connectez-vous d'abord."},es:{title:"MERCADOS FINANCIEROS v12.1",subtitle:"Login Primero • Calculadora Precisa • Equipo Live",authTitle:"Login Real",authDesc:"Email + Usuario + Contraseña fuerte. Ingresa primero."},pt:{title:"MERCADOS FINANCEIROS v12.1",subtitle:"Login Primeiro • Calculadora Precisa • Equipe Live",authTitle:"Login Real",authDesc:"Email + Usuário + Senha forte. Faça login primeiro."},ar:{title:"الأسواق المالية v12.1",subtitle:"سجّل دخول أولاً • حاسبة دقيقة • فريق مباشر",authTitle:"تسجيل دخول حقيقي",authDesc:"بريد + اسم + كلمة مرور قوية. سجّل دخول أولاً."},zh:{title:"金融市场 v12.1",subtitle:"先登录 • 精准计算器 • 实时团队",authTitle:"真实登录",authDesc:"邮箱 + 用户名 + 强密码。先登录。"},hi:{title:"वित्तीय बाजार v12.1",subtitle:"पहले लॉगिन • सटीक कैलकुलेटर • लाइव टीम",authTitle:"असली लॉगिन",authDesc:"ईमेल + यूजरनेम + मजबूत पासवर्ड। पहले लॉगिन करें।"},am:{title:"የፋይናንስ ገበያዎች v12.1",subtitle:"በመጀመሪያ ግባ • ትክክለኛ ካልኩሌተር • ቀጥታ ቡድን",authTitle:"እውነተኛ መግቢያ",authDesc:"ኢሜል + ስም + ጠንካራ የይለፍ ቃል። በመጀመሪያ ግባ።"},yo:{title:"ỌJÀ OWÓ v12.1",subtitle:"Login Niṣaaju • Kalkuletọ Tooto • Ẹgbẹ Live",authTitle:"Login Gidi",authDesc:"Email + Orukọ + Ọrọigbaniwọle Alagbara. Login niṣaaju."},ha:{title:"KASUWANNIN KUƊI v12.1",subtitle:"Login Da Fari • Kalkuleta Daidai • Ƙungiya Live",authTitle:"Login Na Gaskiya",authDesc:"Email + Suna + Password Mai Ƙarfi. Yi Login da fari."},de:{title:"FINANZ MÄRKTE v12.1",subtitle:"Zuerst Login • Präziser Rechner • Live Team",authTitle:"Echter Login",authDesc:"Email + Benutzername + Starkes Passwort. Zuerst einloggen."}};
-function setLang(l){let d=T[l]||T.sw;document.querySelectorAll('[data-t]').forEach(el=>{let k=el.getAttribute('data-t');if(d[k])el.innerText=d[k];});localStorage.setItem('fmc_lang',l);document.documentElement.lang=l;}
-(function(){let l=localStorage.getItem('fmc_lang')||'sw';$('langSel').value=l;setLang(l);})();
-function checkStrength(p){let s=0;if(p.length>=8)s++;if(/[A-Z]/.test(p))s++;if(/[a-z]/.test(p))s++;if(/[0-9]/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;let bar=$('strengthBar'),txt=$('strengthText');let cols=["#fb7185","#f59e0b","#facc15","#22c55e","#22c55e"];let labs=["DHAIFU SANA","DHAIFU","WASTANI","NZURI","✅ STRONGEST"];bar.style.width=(s*20)+"%";bar.style.background=cols[Math.max(0,s-1)];txt.innerText=labs[Math.max(0,s-1)];return s;}
-function validPassword(p){return p.length>=8&&/[A-Z]/.test(p)&&/[a-z]/.test(p)&&/[0-9]/.test(p)&&/[^A-Za-z0-9]/.test(p);}
-async function registerUser(){let email=$('authEmail').value.trim(),pass=$('authPassword').value,user=$('authUsername').value.trim();if(!user||user.length<3)return alert("Username herufi 3+.");if(!email||!email.includes('@'))return alert("Email sahihi.");if(!validPassword(pass))return alert("Password Strongest: 8+, A-Z, a-z, 0-9, alama kama ! @ #\nMfano: Joseph@2026");try{let c=await auth.createUserWithEmailAndPassword(email,pass);await db.ref('users/'+c.user.uid).set({username:user,email,created:Date.now()});alert("Account imetengenezwa! Umeingia kama "+user);}catch(e){alert("Kosa: "+e.message);}}
-async function loginUser(){let email=$('authEmail').value.trim(),pass=$('authPassword').value;if(!email||!pass)return alert("Weka Email na Password.");try{await auth.signInWithEmailAndPassword(email,pass);alert("Umeingia!");}catch(e){alert("Kosa: "+e.message);}}
-async function forgotPassword(){let email=$('authEmail').value.trim();if(!email)return alert("Weka Email.");try{await auth.sendPasswordResetEmail(email);alert("Reset Email imetumwa.");}catch(e){alert(e.message);}}
-async function logoutUser(){await auth.signOut();alert("Umetoka.");}
-if(auth)auth.onAuthStateChanged(async u=>{
-if(u){
-let s=await db.ref('users/'+u.uid).once('value');let d=s.val()||{};
-$('authCard').style.display="none";$('userCard').style.display="block";
-$('mainContent').style.display="block";
-let g=$('loginGate'); if(g) g.style.display="none";
-$('userDisplay').innerText=d.username||u.email;$('userEmailShow').innerText=u.email+" • Login halisi, salama.";
-renderCharts();listenTeam();
-}else{
-$('authCard').style.display="block";$('userCard').style.display="none";
-$('mainContent').style.display="none";
-let g=$('loginGate'); if(g) g.style.display="block";
-}});
-let confirmationResult=null;
-async function sendPhoneCode(){let phone=$('phoneNumber').value.trim();if(!phone.startsWith('+'))return alert("Andika kama +255705692112");if(phone.length<12)return alert("Namba fupi.");try{if(!window.recaptchaVerifier)window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});confirmationResult=await auth.signInWithPhoneNumber(phone,window.recaptchaVerifier);$('phoneStatus').innerText="✅ Code imetumwa kwa "+phone;$('phoneStatus').style.color="#22c55e";alert("Code imetumwa! Kwa namba ya kujaribu tumia 121212.");}catch(e){alert("Kosa: "+e.message);}}
-async function verifyPhoneCode(){let code=$('phoneCode').value.trim();if(!code||code.length!==6)return alert("Code tarakimu 6.");if(!confirmationResult)return alert("Tuma Code kwanza.");try{await confirmationResult.confirm(code);$('phoneStatus').innerText="✅ Namba imethibitishwa!";$('phoneStatus').style.color="#22c55e";alert("Hongera! Namba imethibitishwa.");}catch(e){alert("Code sio sahihi.");}}
-async function sha256(str){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('');}
-async function createTeam(){if(!auth||!auth.currentUser)return alert("Ingia kwanza.");let code=$('teamCode').value.trim().toUpperCase()||("TEAM-"+Math.random().toString(36).slice(2,6).toUpperCase());let tp=$('teamPassword').value;if(!tp||tp.length<4)return alert("Password ya Team herufi 4+.");$('teamCode').value=code;let h=await sha256(tp);await db.ref('teams/'+code).set({passwordHash:h,createdBy:auth.currentUser.uid,created:Date.now(),members:{[auth.currentUser.uid]:true}});localStorage.setItem('fmc_team',JSON.stringify({code}));$('teamInfo').innerHTML="✅ Team <b>"+code+"</b> imetengenezwa.";listenTeam();alert("Team: "+code);}
-async function joinTeam(){if(!auth||!auth.currentUser)return alert("Ingia kwanza.");let code=$('teamCode').value.trim().toUpperCase(),tp=$('teamPassword').value;if(!code||!tp)return alert("Weka Code na Password ya Team.");let s=await db.ref('teams/'+code).once('value');let d=s.val();if(!d)return alert("Team haipo.");let h=await sha256(tp);if(h!==d.passwordHash)return alert("Password ya Team sio sahihi!");await db.ref('teams/'+code+'/members/'+auth.currentUser.uid).set(true);localStorage.setItem('fmc_team',JSON.stringify({code}));$('teamInfo').innerHTML="✅ Umeingia Team <b>"+code+"</b>.";listenTeam();renderHistory();}
-function listenTeam(){if(!db||!teamId()||!auth||!auth.currentUser)return;db.ref('teams/'+teamId()+'/history').on('value',snap=>{if(snap.val()){let arr=Object.values(snap.val());localStorage.setItem(STORE,JSON.stringify(arr));renderHistory();}});}
-function trades(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return []}}
-function saveTrades(a){localStorage.setItem(STORE,JSON.stringify(a));if(db&&teamId()&&auth&&auth.currentUser){db.ref('teams/'+teamId()+'/history').set(a);}if(!navigator.onLine)queueOffline(a);renderHistory();}
-function err(msg){$('calcError').textContent=msg;$('calcError').style.display='block';$('result').style.display='none'}
-function hideErr(){$('calcError').style.display='none'}
-function calc(){
- hideErr();
- const balance=+$('balance').value,risk=+$('risk').value,entry=+$('entry').value,sl=+$('slDist').value,tp=+$('tpDist').value;
- const value=+$('valuePerUnit').value,step=+$('lotStep').value,min=+$('minLot').value,max=+$('maxLot').value,lev=+$('leverage').value;
- const dir=$('direction').value,symbol=$('market').value;
- if(![balance,risk,entry,sl,tp,value,step,min,max,lev].every(Number.isFinite)||balance<=0||risk<=0||risk>100||entry<=0||sl<=0||tp<=0||value<=0||step<=0||min<=0||max<min||lev<=0)return err('Jaza namba halali. Entry, SL, TP na value lazima ziwe > 0.');
- const riskCash=balance*risk/100,rawLot=riskCash/(sl*value);
- const lot=Math.floor((rawLot+1e-10)/step)*step;
- if(lot<min)return err(`Lot ni ${fmt(rawLot,5)}, chini ya minimum ${min}. Usilazimishe minimum — itazidisha risk.`);
- if(lot>max)return err(`Lot (${fmt(lot,4)}) imezidi maximum (${max}).`);
- const signed=dir==='BUY'?1:-1,slPrice=entry-signed*sl,tpPrice=entry+signed*tp;
- const reward=tp*value*lot,loss=sl*value*lot,rr=tp/sl,margin=(lot*entry)/lev;
- const daily=trades().filter(t=>new Date(t.created).toDateString()===new Date().toDateString()&&t.outcome==='LOSS').reduce((s,t)=>s+t.riskCash,0);
- const dailyPct=daily/balance*100,limit=+$('dailyLimit').value,riskLimit=+$('riskLimit').value;
- let warnings=[];
- if(risk>riskLimit)warnings.push(`Risk ${fmt(risk)}% imezidi kikomo ${fmt(riskLimit)}%.`);
- if(dailyPct>=limit)warnings.push(`Hasara leo ${fmt(dailyPct)}% — daily limit ${fmt(limit)}%.`);
- if(rr<1)warnings.push('RR chini ya 1:1.');
- if(margin/balance*100>30)warnings.push('Margin > 30% ya balance.');
- $('riskStatus').className='notice '+(warnings.length?'bad':'good');
- $('riskStatus').textContent=warnings.length?'⚠️ '+warnings.join(' '):'Hakuna onyo. Hii haimaanishi haina hatari.';
- const obj={symbol,dir,balance,risk,entry,slDist:sl,tpDist:tp,value,lot,slPrice,tpPrice,rr,riskCash,loss,reward,margin,created:new Date().toISOString(),member:auth&&auth.currentUser?auth.currentUser.email:"Mimi"};
- $('result').style.display='block';
- $('result').innerHTML=`<div class="big">${fmt(lot,4)} lots</div><div class="muted">${symbol} • ${dir} • lot imezungushwa chini</div><div class="rows">
- <div class="row"><span>Risk budget</span><b>$${fmt(riskCash)}</b></div><div class="row"><span>Hasara ya SL</span><b>-$${fmt(loss)}</b></div>
- <div class="row"><span>Faida ya TP</span><b>+$${fmt(reward)}</b></div><div class="row"><span>Risk : Reward</span><b>1 : ${fmt(rr,2)}</b></div>
- <div class="row"><span>Stop Loss price</span><b>${fmt(slPrice,5)}</b></div><div class="row"><span>Take Profit price</span><b>${fmt(tpPrice,5)}</b></div>
- <div class="row"><span>Margin (makadirio)</span><b>$${fmt(margin)}</b></div><div class="row"><span>Risk halisi</span><b>$${fmt(loss)}</b></div></div>
- <div class="actions"><button id="saveTrade">HIFADHI TRADE</button></div><p class="hint">Margin ni makadirio tu. Tumia margin calculator ya broker.</p>`;
- $('saveTrade').onclick=()=>{saveTrades([obj,...trades()].slice(0,500));alert('Trade imehifadhiwa.');};
-}
-$('calcBtn').onclick=calc;
-$('loadSpec').onclick=()=>{const m=$('market').value; if(m==='EURUSD'||m==='GBPUSD'||m==='AUDUSD'||m==='NZDUSD'){$('valuePerUnit').value=10;$('slDist').value=20;$('tpDist').value=40;alert('Mfano: $10/pip/standard lot. Hakiki broker.');}else{alert('Hakuna default salama. Ingiza pip value kutoka broker.')}};
-$('fetchPrice').onclick=async()=>{
- let sym=$('priceSymbol').value; $('priceStatus').textContent='Inatafuta bei…';
- let crypto=["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT","DOGEUSDT"].includes(sym);
- if(crypto){
-  try{let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbol='+encodeURIComponent(sym));let d=await r.json();if(d.price){$('price').value=d.price;$('priceStatus').textContent='Chanzo: Binance Spot • '+new Date().toLocaleString();return;}}catch(e){}
-  try{let map={BTCUSDT:"bitcoin",ETHUSDT:"ethereum",SOLUSDT:"solana",BNBUSDT:"binancecoin",XRPUSDT:"ripple",DOGEUSDT:"dogecoin"};let r2=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,ripple,dogecoin&vs_currencies=usd');let d2=await r2.json();let p=d2[map[sym]]?.usd;if(p){$('price').value=p;$('priceStatus').textContent='Chanzo: CoinGecko (Akiba)';return;}}catch(e){}
- }
- if(["AAPL","TSLA","NVDA","MSFT","AMZN","SPY","QQQ"].includes(sym)){
-  try{let r=await fetch('https://stooq.com/q/l/?s='+sym.toLowerCase()+'.us&f=sd2t2ohlcv&h&e=csv');let txt=await r.text();let lines=txt.trim().split('\n');if(lines.length>1){let p=parseFloat(lines[1].split(',')[6]);if(p>0){$('price').value=p;$('priceStatus').textContent='Chanzo: Stooq • '+new Date().toLocaleString();return;}}}catch(e){}
- }
- if(["EURUSD","GBPUSD","XAUUSD","XAGUSD"].includes(sym)){
-  try{let ws=new WebSocket('wss://ws.binaryws.com/websockets/v3?app_id=1089');let done=false;ws.onopen=()=>ws.send(JSON.stringify({ticks:sym}));ws.onmessage=(e)=>{let d=JSON.parse(e.data);if(d.tick&&!done){done=true;$('price').value=d.tick.quote;$('priceStatus').textContent='Chanzo: Deriv ✅';ws.close();}};setTimeout(()=>{if(!done){$('priceStatus').textContent='Deriv haikujibu. Jaribu tena.';try{ws.close();}catch(e){}}},5000);return;}catch(e){}
- }
- $('priceStatus').textContent='Bei haikupatikana. Jaribu tena.';
-};
-$('usePrice').onclick=()=>{if(+$('price').value>0){$('entry').value=$('price').value;let v=$('priceSymbol').value;let m=$('market');for(let o of m.options){if(o.value===v)m.value=v;}}};
-function renderCharts(){
- let count=$('chartCount').value;let box=$('chartsBox');box.className="charts c"+count;
- let picks=[$('chartSymbol').value];if(count>=2)picks.push($('chartSymbol2').value);if(count>=4){picks.push($('chartSymbol3').value);picks.push($('chartSymbol4').value);}
- box.innerHTML=picks.map((s,i)=>`<div class="chartbox"><h4>📈 ${s} — Live</h4><div id="tv${i}" style="height:280px"></div></div>`).join('');
- picks.forEach((s,i)=>{let c=document.createElement('script');c.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';c.async=true;c.innerHTML=JSON.stringify({autosize:true,symbol:s,interval:'15',timezone:'Africa/Dar_es_Salaam',theme:'dark',style:'1',locale:'en',allow_symbol_change:true});$('tv'+i).appendChild(c);});
-}
-$('loadChart').onclick=renderCharts;
-function renderHistory(){const a=trades();$('total').textContent=a.length;const closed=a.filter(x=>x.outcome==='WIN'||x.outcome==='LOSS');const wins=closed.filter(x=>x.outcome==='WIN').length;$('winrate').textContent=closed.length?Math.round(wins/closed.length*100)+'%':'0%';$('net').textContent=fmt(closed.reduce((s,x)=>s+(x.outcome==='WIN'?x.rr:-1),0),2);
- $('history').innerHTML=a.length?a.map((t,i)=>`<div class="item"><b>${escapeHtml(t.symbol)} ${escapeHtml(t.dir)}</b> <span class="pill">${t.outcome||'OPEN'}</span> • 👤 ${escapeHtml(t.member||'Mimi')}<br>Lot ${fmt(t.lot,4)} • Entry ${fmt(t.entry,5)} • SL ${fmt(t.slPrice,5)} • TP ${fmt(t.tpPrice,5)} • RR 1:${fmt(t.rr,2)}<br><span class="muted">${new Date(t.created).toLocaleString()}</span><div class="actions"><button class="secondary" data-i="${i}" data-v="WIN">WIN</button><button class="secondary" data-i="${i}" data-v="LOSS">LOSS</button><button class="danger" data-del="${i}">FUTA</button></div></div>`).join(''):'<p class="hint">Bado hakuna trade.</p>';
- $('history').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const x=trades();x[+b.dataset.i].outcome=b.dataset.v;saveTrades(x)});$('history').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const x=trades();x.splice(+b.dataset.del,1);saveTrades(x)});
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('export').onclick=()=>{const a=trades();if(!a.length)return alert('Hakuna history.');const keys=['symbol','dir','lot','entry','slPrice','tpPrice','rr','riskCash','outcome','created'];const csv=[keys.join(','),...a.map(x=>keys.map(k=>'"'+String(x[k]??'').replaceAll('"','""')+'"').join(','))].join('\n');download('financial-markets-trades.csv',csv,'text/csv')};
-$('backup').onclick=()=>download('financial-markets-backup.json',JSON.stringify(trades(),null,2),'application/json');
-$('restoreBtn').onclick=()=>$('restoreFile').click();
-$('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error('Muundo si sahihi');saveTrades(data);alert('Backup imerejeshwa.');}catch(x){alert('Imeshindikana: '+x.message)}e.target.value=''};
-function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-$('clear').onclick=()=>{if(confirm('Futa history yote?'))saveTrades([])};
-renderHistory();
+function save(){localStorage.setItem('FM_DB',JSON.stringify(DB));localStorage.setItem('FM_USER',JSON.stringify(user))}
+function hash(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'h'+h}
+function register(){let n=$('regName').value.trim(),e=$('regEmail').value.trim().toLowerCase(),p=$('regPass').value;
+if(!n||!e||p.length<6)return $('authMsg').innerText='Jaza jina, email, password 6+';
+if(DB.users.find(u=>u.email===e))return $('authMsg').innerText='Email inatumika';
+user={id:Date.now(),name:n,email:e,pass:hash(p),code:'FM-'+Math.floor(1000+Math.random()*9000),quiz:0};
+DB.users.push(user);save();show()}
+function login(){let e=$('regEmail').value.trim().toLowerCase(),p=$('regPass').value;
+user=DB.users.find(u=>u.email===e&&u.pass===hash(p))||null;
+if(!user)return $('authMsg').innerText='Login si sahihi';save();show()}
+function logout(){user=null;save();location.reload()}
+function show(){if(!user)return;$('auth').classList.add('hidden');$('app').classList.remove('hidden');
+$('logoutBtn').style.display='block';$('userBox').innerText=user.name+' '+user.code;
+$('welcome').innerText='Karibu, '+user.name;$('myCode').innerText=user.code+' | '+user.email;
+$('setName').value=user.name;$('setEmail').value=user.email;renderAll()}
+function go(id,el){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+$('sec-'+id).classList.remove('hidden');document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+function mine(){return DB.trades.filter(t=>t.ownerId===user.id)}
+function addTrade(){if(!$('jPair').value)return alert('Weka pair');
+DB.trades.push({id:Date.now(),ownerId:user.id,pair:$('jPair').value,result:$('jResult').value,pl:+$('jPL').value||0,emo:$('jEmo').value,note:$('jNote').value,date:new Date().toLocaleDateString(),type:'manual'});save();renderAll()}
+function paperTrade(){let amt=+$('ptAmt').value||0,win=$('ptResult').value==='Win';
+DB.trades.push({id:Date.now(),ownerId:user.id,pair:$('ptSymbol').value+' PAPER',result:$('ptResult').value,pl:win?amt:-amt,emo:'Calm',note:$('ptDir').value,date:new Date().toLocaleDateString(),type:'paper'});
+save();renderAll();$('paperMsg').innerText='Paper trade imeingia Journal'}
+function calc(){let riskAmt=+$('bal').value*+$('risk').value/100,lot=riskAmt/(+$('sl').value*+$('pip').value),rr=+$('tp').value/+$('sl').value;
+$('calcOut').innerHTML='Lot: '+lot.toFixed(2)+'<br>Risk: $'+riskAmt.toFixed(2)+'<br>TP: $'+(riskAmt*rr).toFixed(2)+'<br>RR: 1:'+rr.toFixed(2)+'<br>Margin: $'+(lot*100000/+$('lev').value).toFixed(2)}
+function checkRisk(){let loss=mine().filter(t=>t.date===new Date().toLocaleDateString()&&t.pl<0).reduce((s,t)=>s+t.pl,0);
+$('riskOut').innerText=loss<=-+$('dailyLimit').value?'SIMAMA! Daily limit imefikiwa':'Sawa. Hasara leo $'+loss}
+function aiCoach(){let a=mine();if(a.length<3)return $('aiOut').innerText='Jaza trades 3+';
+let wr=Math.round(a.filter(t=>t.result==='Win').length/a.length*100);
+$('aiOut').innerHTML='Win Rate: '+wr+'%<br>Angalia emotion inayoleta hasara na fuata plan. Elimu tu, si ahadi ya faida.'}
+async function backtest(){let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=80');
+let j=await r.json(),c=j.map(k=>+k[4]),wins=0,trades=0;
+for(let i=20;i<c.length-1;i++){let sma=c.slice(i-20,i).reduce((a,b)=>a+b,0)/20;
+if((c[i]>sma&&c[i+1]>c[i])||(c[i]<sma&&c[i+1]<c[i]))wins++;trades++}
+$('backOut').innerText='Trades '+trades+' Win Rate '+Math.round(wins/trades*100)+'%'}
+function saveStrat(){DB.strats.push({ownerId:user.id,name:$('stratName').value,rule:$('stratRule').value});save();renderAll()}
+function propCalc(){let size=+$('propSize').value,target=size*+$('propTarget').value/100;
+let pl=mine().reduce((s,t)=>s+t.pl,0);
+$('propOut').innerHTML='Target $'+target+'<br>Max DD $'+size*+$('propDD').value/100+'<br>Daily DD $'+size*+$('propDaily').value/100+'<br>Progress '+Math.max(0,Math.round(pl/target*100))+'%'}
+function discScore(){let s=[$('d1').checked,$('d2').checked,$('d3').checked].filter(Boolean).length;
+$('discOut').innerText='Discipline Score: '+Math.round(s/3*100)+'%'}
+function quiz(){let s=+$('q1').value+ +$('q2').value+ +$('q3').value;user.quiz=s;
+let u=DB.users.find(x=>x.id===user.id);if(u)u.quiz=s;save();$('quizOut').innerText='Umepata '+s+'/3';renderAll()}
+function createGroup(){let code='FM-'+Math.floor(1000+Math.random()*9000);
+DB.groups.push({name:$('gName').value,code,members:[user.id]});save();renderAll();alert('Code: '+code)}
+function joinGroup(){let g=DB.groups.find(x=>x.code===$('gCode').value.trim().toUpperCase());
+if(!g)return alert('Code si sahihi');if(!g.members.includes(user.id))g.members.push(user.id);save();renderAll()}
+function renderLeader(){let rows=DB.users.map(u=>({name:u.name,pl:DB.trades.filter(t=>t.ownerId===u.id).reduce((s,t)=>s+t.pl,0)})).sort((a,b)=>b.pl-a.pl);
+$('leaderOut').innerHTML=rows.map((r,i)=>'<div class="trade">#'+(i+1)+' '+r.name+' $'+r.pl.toFixed(2)+'</div>').join('')}
+function brokerConnect(){$('brokerOut').innerText='Demo imehifadhiwa: '+$('brokerSel').value}
+function saveSettings(){user.name=$('setName').value;let u=DB.users.find(x=>x.id===user.id);
+if(u)u.name=user.name;if($('setPass').value.length>=6){user.pass=hash($('setPass').value);if(u)u.pass=user.pass}
+save();$('setOut').innerText='Settings zimehifadhiwa';show()}
+function deleteAccount(){if(!confirm('Futa akaunti?'))return;
+DB.users=DB.users.filter(u=>u.id!==user.id);DB.trades=DB.trades.filter(t=>t.ownerId!==user.id);user=null;save();location.reload()}
+function renderAll(){if(!user)return;let a=mine(),pl=a.reduce((s,t)=>s+t.pl,0);
+let wr=a.length?Math.round(a.filter(t=>t.result==='Win').length/a.length*100):0;
+let profit=a.filter(t=>t.pl>0).reduce((s,t)=>s+t.pl,0),loss=Math.abs(a.filter(t=>t.pl<0).reduce((s,t)=>s+t.pl,0))||1;
+let eq=10000,peak=10000,dd=0,data=[{time:Math.floor(Date.now()/1000)-a.length*86400,value:10000}];
+a.forEach((t,i)=>{eq+=t.pl;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq);data.push({time:Math.floor(Date.now()/1000)-(a.length-i)*86400,value:eq})});
+$('kBal').innerText='$'+(10000+pl);$('kWin').innerText=wr+'%';$('kPF').innerText=(profit/loss).toFixed(2);
+$('kDD').innerText='$'+dd;$('kPL').innerText='$'+pl;$('kTrades').innerText=a.length;
+$('kDisc').innerText=(a.length?Math.round(a.filter(t=>t.emo==='Calm').length/a.length*100):100)+'%';
+$('kQuiz').innerText=(user.quiz||0)+'/3';
+$('notifs').innerText=a.length?'AI Coach na Analytics zimesasishwa':'Anza na Calculator kisha Paper Trade';
+$('journalList').innerHTML=a.slice().reverse().map(t=>'<div class="trade"><b>'+t.pair+'</b> '+t.result+' $'+t.pl+' '+t.emo+' '+t.date+'</div>').join('');
+$('analyticsOut').innerHTML='Win Rate '+wr+'%<br>Profit Factor '+(profit/loss).toFixed(2)+'<br>Drawdown $'+dd+'<br>P/L $'+pl;
+try{if(!eqChart){eqChart=LightweightCharts.createChart($('equity'),{layout:{background:{color:'#000'},textColor:'#ddd'},height:340});eqSeries=eqChart.addAreaSeries({lineColor:'#22c55e'})}eqSeries.setData(data)}catch(e){}
+let emo={};a.forEach(t=>{emo[t.emo]=(emo[t.emo]||0)+t.pl});
+$('psychOut').innerHTML=Object.keys(emo).map(e=>'<div class="trade">'+e+' $'+emo[e]+'</div>').join('');
+$('groupList').innerHTML=DB.groups.filter(g=>g.members.includes(user.id)).map(g=>'<div class="trade">'+g.name+' '+g.code+'</div>').join('');
+$('stratList').innerHTML=DB.strats.filter(s=>s.ownerId===user.id).map(s=>'<div class="trade">'+s.name+'</div>').join('');
+renderLeader()}
+function initChart(){chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#000'},textColor:'#ddd'},height:340});
+series=chart.addCandlestickSeries({upColor:'#22c55e',downColor:'#ef4444'});
+sma20=chart.addLineSeries({color:'#facc15',lineWidth:1});sma50=chart.addLineSeries({color:'#38bdf8',lineWidth:1})}
+async function fetchCandles(){try{let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+$('symbol').value+'&interval='+$('tf').value+'&limit=80');
+let j=await r.json();candles=j.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
+series.setData(candles);
+if($('showSMA').checked){
+sma20.setData(candles.map((d,i)=>i>=19?{time:d.time,value:candles.slice(i-19,i+1).reduce((a,b)=>a+b.close,0)/20}:null).filter(Boolean));
+sma50.setData(candles.map((d,i)=>i>=49?{time:d.time,value:candles.slice(i-49,i+1).reduce((a,b)=>a+b.close,0)/50}:null).filter(Boolean));
+}else{sma20.setData([]);sma50.setData([])}
+$('livePrice').innerText='Live: '+candles[candles.length-1].close}catch(e){}}
+function addLine(){if(!candles.length)return;let p=candles[candles.length-1].close;
+let l=chart.addLineSeries({color:'#f472b6',lineWidth:1});l.setData([{time:candles[0].time,value:p},{time:candles[candles.length-1].time,value:p}]);lines.push(l)}
+function clearLines(){lines.forEach(l=>chart.removeSeries(l));lines=[]}
+async function ticker(){try{let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]');
+let j=await r.json();$('ticker').innerHTML=j.map(x=>'<b>'+x.symbol+'</b> $'+(+x.price).toLocaleString()).join(' | ')}catch(e){}}
+initChart();fetchCandles();ticker();setInterval(()=>{fetchCandles();ticker()},30000);show();
 </script>
-</body></html>
+</body>
+</html>
