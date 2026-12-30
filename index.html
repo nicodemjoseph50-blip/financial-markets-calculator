@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FINANCIAL MARKETS v18.1</title>
+<title>FINANCIAL MARKETS v18.2</title>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
@@ -29,7 +29,7 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 </head>
 <body>
 <div class="sidebar">
-<h2>FM <span>v18.1</span></h2><p class="small">17/17 Features</p><br>
+<h2>FM <span>v18.2</span></h2><p class="small">17/17 Features</p><br>
 <button class="nav active" onclick="go('home',this)">🏠 <b>1. Home</b></button>
 <button class="nav" onclick="go('markets',this)">📈 <b>2. Live Markets</b></button>
 <button class="nav" onclick="go('charts',this)">📊 <b>3. Charts</b></button>
@@ -48,15 +48,8 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="nav" onclick="go('settings',this)">⚙️ <b>16. Settings</b></button>
 <button class="nav" onclick="go('signals',this)">🎯 <b>17. AI Signals</b></button>
 <br><div id="userBox" class="small"></div>
-<button class="btn2" id="logoutBtn" onclick="logout()" style="display:none;width:100%">Toka</button>
 </div>
 <div class="main">
-<div id="auth" class="card"><h2>Karibu FINANCIAL MARKETS v18.1</h2>
-<label>Jina</label><input id="regName"><label>Email</label><input id="regEmail">
-<label>Password</label><input id="regPass" type="password">
-<button class="btn" onclick="register()">Jisajili</button>
-<button class="btn2" onclick="login()">Ingia</button><p id="authMsg" class="small"></p></div>
-<div id="app" class="hidden">
 <section id="sec-home">
 <div class="card"><h2 id="welcome"></h2><p id="myCode" class="small"></p></div>
 <div class="kpi">
@@ -156,12 +149,10 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn" onclick="brokerConnect()">Hifadhi Demo</button><p id="brokerOut"></p>
 </div></section>
 <section id="sec-settings" class="hidden"><div class="card"><h3>Settings</h3>
-<label>Name</label><input id="setName"><label>Email</label><input id="setEmail" disabled>
-<label>New Password</label><input id="setPass" type="password">
+<label>Name</label><input id="setName">
 <label>Twelve Data API Key</label><input id="tdKey" type="password">
 <label>Finnhub API Key</label><input id="fhKey" type="password">
-<button class="btn" onclick="saveSettings()">Hifadhi</button>
-<button class="btn2" onclick="deleteAccount()">Futa Akaunti</button><p id="setOut"></p>
+<button class="btn" onclick="saveSettings()">Hifadhi</button><p id="setOut"></p>
 </div></section>
 <section id="sec-signals" class="hidden"><div class="card">
 <h3>🎯 AI Signals - Technical 60% + Fundamental 40%</h3>
@@ -182,247 +173,364 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <p id="signalStatus" class="small"></p><div id="signalList"></div>
 </div></section>
 </div>
-</div>
 <script>
-let DB=JSON.parse(localStorage.getItem('FM_DB')||'{"users":[],"trades":[],"groups":[],"strats":[]}');
-let user=JSON.parse(localStorage.getItem('FM_USER')||'null');
-let candles=[],lines=[],chart,series,sma20,sma50,eqChart,eqSeries;
-const $=id=>document.getElementById(id);
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function fmt(n){if(!n)return '-';if(n>=100)return n.toFixed(2);if(n>=1)return n.toFixed(4);return n.toFixed(5)}
-function save(){localStorage.setItem('FM_DB',JSON.stringify(DB));localStorage.setItem('FM_USER',JSON.stringify(user))}
-function hash(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))>>>0;return 'h'+h}
-function register(){let n=$('regName').value.trim(),e=$('regEmail').value.trim().toLowerCase(),p=$('regPass').value;
-if(!n||!e.includes('@')||p.length<6)return $('authMsg').innerText='Jaza jina, email sahihi yenye @, password 6+';
-if(DB.users.find(u=>u.email===e))return $('authMsg').innerText='Email inatumika, bonyeza Ingia';
-user={id:Date.now(),name:n,email:e,pass:hash(p),code:'FM-'+Math.floor(1000+Math.random()*9000),quiz:0};
-DB.users.push(user);save();show()}
-function login(){let e=$('regEmail').value.trim().toLowerCase(),p=$('regPass').value;
-user=DB.users.find(u=>u.email===e&&u.pass===hash(p))||null;
-if(!user)return $('authMsg').innerText='Login si sahihi, angalia email na password';save();show()}
-function logout(){user=null;save();location.reload()}
-function show(){if(!user)return;$('auth').classList.add('hidden');$('app').classList.remove('hidden');
-$('logoutBtn').style.display='block';$('userBox').innerText=user.name+' '+user.code;
-$('welcome').innerText='Karibu, '+user.name;$('myCode').innerText=user.code+' | '+user.email;
-$('setName').value=user.name;$('setEmail').value=user.email;
-let k=localStorage.getItem('TD_KEY')||'',f=localStorage.getItem('FINNHUB_KEY')||'';
-$('tdKey').value=k;$('signalKey').value=k;$('fhKey').value=f;$('finnhubKey').value=f;renderAll()}
-function go(id,el){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
-$('sec-'+id).classList.remove('hidden');document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
-function mine(){return DB.trades.filter(t=>t.ownerId===user.id)}
-function addTrade(){if(!$('jPair').value)return alert('Weka pair');
-DB.trades.push({id:Date.now(),ownerId:user.id,pair:$('jPair').value,result:$('jResult').value,pl:+$('jPL').value||0,emo:$('jEmo').value,note:$('jNote').value,date:new Date().toLocaleDateString(),type:'manual'});save();renderAll()}
-function paperTrade(){let amt=+$('ptAmt').value||0,win=$('ptResult').value==='Win';
-DB.trades.push({id:Date.now(),ownerId:user.id,pair:$('ptSymbol').value+' PAPER',result:$('ptResult').value,pl:win?amt:-amt,emo:'Calm',note:$('ptDir').value,date:new Date().toLocaleDateString(),type:'paper'});
-save();renderAll();$('paperMsg').innerText='Paper trade imeingia Journal'}
-function calc(){let riskAmt=+$('bal').value*+$('risk').value/100,lot=riskAmt/(+$('sl').value*+$('pip').value),rr=+$('tp').value/+$('sl').value;
-$('calcOut').innerHTML='Lot: '+lot.toFixed(2)+'<br>Risk: $'+riskAmt.toFixed(2)+'<br>TP: $'+(riskAmt*rr).toFixed(2)+'<br>RR: 1:'+rr.toFixed(2)+'<br>Margin: $'+(lot*100000/+$('lev').value).toFixed(2)}
-function checkRisk(){let loss=mine().filter(t=>t.date===new Date().toLocaleDateString()&&t.pl<0).reduce((s,t)=>s+t.pl,0);
-$('riskOut').innerText=loss<=-+$('dailyLimit').value?'SIMAMA! Daily limit imefikiwa':'Sawa. Hasara leo $'+loss}
-function aiCoach(){let a=mine();if(a.length<3)return $('aiOut').innerText='Jaza trades 3+';
-let wr=Math.round(a.filter(t=>t.result==='Win').length/a.length*100);
-$('aiOut').innerHTML='Win Rate: '+wr+'%<br>Angalia emotion inayoleta hasara na fuata plan.'}
-async function backtest(){let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=80');
-let j=await r.json(),c=j.map(k=>+k[4]),wins=0,trades=0;
-for(let i=20;i<c.length-1;i++){let sma=c.slice(i-20,i).reduce((a,b)=>a+b,0)/20;
-if((c[i]>sma&&c[i+1]>c[i])||(c[i]<sma&&c[i+1]<c[i]))wins++;trades++}
-$('backOut').innerText='Trades '+trades+' Win Rate '+Math.round(wins/trades*100)+'%'}
-function saveStrat(){DB.strats.push({ownerId:user.id,name:$('stratName').value,rule:$('stratRule').value});save();renderAll()}
-function propCalc(){let size=+$('propSize').value,target=size*+$('propTarget').value/100,pl=mine().reduce((s,t)=>s+t.pl,0);
-$('propOut').innerHTML='Target $'+target+'<br>Max DD $'+size*+$('propDD').value/100+'<br>Daily DD $'+size*+$('propDaily').value/100+'<br>Progress '+Math.max(0,Math.round(pl/target*100))+'%'}
-function discScore(){let s=[$('d1').checked,$('d2').checked,$('d3').checked].filter(Boolean).length;
-$('discOut').innerText='Discipline Score: '+Math.round(s/3*100)+'%'}
-function quiz(){let s=+$('q1').value+ +$('q2').value+ +$('q3').value;user.quiz=s;
-let u=DB.users.find(x=>x.id===user.id);if(u)u.quiz=s;save();$('quizOut').innerText='Umepata '+s+'/3';renderAll()}
-function createGroup(){let code='FM-'+Math.floor(1000+Math.random()*9000);
-DB.groups.push({name:$('gName').value,code,members:[user.id]});save();renderAll();alert('Code: '+code)}
-function joinGroup(){let g=DB.groups.find(x=>x.code===$('gCode').value.trim().toUpperCase());
-if(!g)return alert('Code si sahihi');if(!g.members.includes(user.id))g.members.push(user.id);save();renderAll()}
-function renderLeader(){let rows=DB.users.map(u=>({name:u.name,pl:DB.trades.filter(t=>t.ownerId===u.id).reduce((s,t)=>s+t.pl,0)})).sort((a,b)=>b.pl-a.pl);
-$('leaderOut').innerHTML=rows.map((r,i)=>'<div class="trade">#'+(i+1)+' '+r.name+' $'+r.pl.toFixed(2)+'</div>').join('')}
-function brokerConnect(){$('brokerOut').innerText='Demo imehifadhiwa: '+$('brokerSel').value}
-function saveSettings(){user.name=$('setName').value;let u=DB.users.find(x=>x.id===user.id);
-if(u)u.name=user.name;if($('setPass').value.length>=6){user.pass=hash($('setPass').value);if(u)u.pass=user.pass}
-if($('tdKey').value)localStorage.setItem('TD_KEY',$('tdKey').value.trim());
-if($('fhKey').value)localStorage.setItem('FINNHUB_KEY',$('fhKey').value.trim());
-save();$('setOut').innerText='Settings zimehifadhiwa';show()}
-function deleteAccount(){if(!confirm('Futa akaunti?'))return;
-DB.users=DB.users.filter(u=>u.id!==user.id);DB.trades=DB.trades.filter(t=>t.ownerId!==user.id);user=null;save();location.reload()}
-function renderAll(){if(!user)return;let a=mine(),pl=a.reduce((s,t)=>s+t.pl,0);
-let wr=a.length?Math.round(a.filter(t=>t.result==='Win').length/a.length*100):0;
-let profit=a.filter(t=>t.pl>0).reduce((s,t)=>s+t.pl,0),loss=Math.abs(a.filter(t=>t.pl<0).reduce((s,t)=>s+t.pl,0))||1;
-let eq=10000,peak=10000,dd=0,data=[{time:Math.floor(Date.now()/1000)-a.length*86400,value:10000}];
-a.forEach((t,i)=>{eq+=t.pl;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq);data.push({time:Math.floor(Date.now()/1000)-(a.length-i)*86400,value:eq})});
-$('kBal').innerText='$'+(10000+pl);$('kWin').innerText=wr+'%';$('kPF').innerText=(profit/loss).toFixed(2);
-$('kDD').innerText='$'+dd;$('kPL').innerText='$'+pl;$('kTrades').innerText=a.length;
-$('kDisc').innerText=(a.length?Math.round(a.filter(t=>t.emo==='Calm').length/a.length*100):100)+'%';
-$('kQuiz').innerText=(user.quiz||0)+'/3';
-$('notifs').innerText=a.length?'AI Coach na Analytics zimesasishwa':'Anza na Calculator kisha Paper Trade';
-$('journalList').innerHTML=a.slice().reverse().map(t=>'<div class="trade"><b>'+t.pair+'</b> '+t.result+' $'+t.pl+' '+t.emo+' '+t.date+'</div>').join('');
-$('analyticsOut').innerHTML='Win Rate '+wr+'%<br>Profit Factor '+(profit/loss).toFixed(2)+'<br>Drawdown $'+dd+'<br>P/L $'+pl;
-try{if(!eqChart){eqChart=LightweightCharts.createChart($('equity'),{layout:{background:{color:'#000'},textColor:'#ddd'},height:340});eqSeries=eqChart.addAreaSeries({lineColor:'#22c55e'})}eqSeries.setData(data)}catch(e){}
-let emo={};a.forEach(t=>{emo[t.emo]=(emo[t.emo]||0)+t.pl});
-$('psychOut').innerHTML=Object.keys(emo).map(e=>'<div class="trade">'+e+' $'+emo[e]+'</div>').join('');
-$('groupList').innerHTML=DB.groups.filter(g=>g.members.includes(user.id)).map(g=>'<div class="trade">'+g.name+' '+g.code+'</div>').join('');
-$('stratList').innerHTML=DB.strats.filter(s=>s.ownerId===user.id).map(s=>'<div class="trade">'+s.name+'</div>').join('');
-renderLeader()}
-function initChart(){chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#000'},textColor:'#ddd'},height:340});
-series=chart.addCandlestickSeries({upColor:'#22c55e',downColor:'#ef4444'});
-sma20=chart.addLineSeries({color:'#facc15',lineWidth:1});sma50=chart.addLineSeries({color:'#38bdf8',lineWidth:1})}
-async function fetchCandles(){try{let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+$('symbol').value+'&interval='+$('tf').value+'&limit=80');
-let j=await r.json();candles=j.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
+let DB = JSON.parse(localStorage.getItem('FM_DB') || '{"users":[],"trades":[],"groups":[],"strats":[]}');
+let user = {id: 1, name: 'Nicodem', email: 'nicodem@gmail.com', code: 'FM-1001', quiz: 0};
+if (!DB.users.find(function(u){ return u.id === 1; })) DB.users.push(user);
+let candles = [], lines = [], chart, series, sma20, sma50, eqChart, eqSeries;
+const $ = function(id){ return document.getElementById(id); };
+const sleep = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+function fmt(n){ if(!n) return '-'; if(n >= 100) return n.toFixed(2); if(n >= 1) return n.toFixed(4); return n.toFixed(5); }
+function save(){ localStorage.setItem('FM_DB', JSON.stringify(DB)); }
+function go(id, el){
+document.querySelectorAll('section').forEach(function(s){ s.classList.add('hidden'); });
+$('sec-' + id).classList.remove('hidden');
+document.querySelectorAll('.nav').forEach(function(b){ b.classList.remove('active'); });
+el.classList.add('active');
+}
+function mine(){ return DB.trades.filter(function(t){ return t.ownerId === user.id; }); }
+function addTrade(){
+if(!$('jPair').value) return alert('Weka pair');
+DB.trades.push({id: Date.now(), ownerId: user.id, pair: $('jPair').value, result: $('jResult').value, pl: +$('jPL').value || 0, emo: $('jEmo').value, note: $('jNote').value, date: new Date().toLocaleDateString(), type: 'manual'});
+save(); renderAll();
+}
+function paperTrade(){
+let amt = +$('ptAmt').value || 0;
+let win = $('ptResult').value === 'Win';
+DB.trades.push({id: Date.now(), ownerId: user.id, pair: $('ptSymbol').value + ' PAPER', result: $('ptResult').value, pl: win ? amt : -amt, emo: 'Calm', note: $('ptDir').value, date: new Date().toLocaleDateString(), type: 'paper'});
+save(); renderAll(); $('paperMsg').innerText = 'Paper trade imeingia Journal';
+}
+function calc(){
+let riskAmt = +$('bal').value * +$('risk').value / 100;
+let lot = riskAmt / (+$('sl').value * +$('pip').value);
+let rr = +$('tp').value / +$('sl').value;
+$('calcOut').innerHTML = 'Lot: ' + lot.toFixed(2) + '<br>Risk: $' + riskAmt.toFixed(2) + '<br>TP: $' + (riskAmt * rr).toFixed(2) + '<br>RR: 1:' + rr.toFixed(2) + '<br>Margin: $' + (lot * 100000 / +$('lev').value).toFixed(2);
+}
+function checkRisk(){
+let loss = mine().filter(function(t){ return t.date === new Date().toLocaleDateString() && t.pl < 0; }).reduce(function(s,t){ return s + t.pl; }, 0);
+$('riskOut').innerText = loss <= -+$('dailyLimit').value ? 'SIMAMA! Daily limit imefikiwa' : 'Sawa. Hasara leo $' + loss;
+}
+function aiCoach(){
+let a = mine();
+if(a.length < 3) return $('aiOut').innerText = 'Jaza trades 3+';
+let wr = Math.round(a.filter(function(t){ return t.result === 'Win'; }).length / a.length * 100);
+$('aiOut').innerHTML = 'Win Rate: ' + wr + '%<br>Angalia emotion inayoleta hasara na fuata plan.';
+}
+async function backtest(){
+let r = await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=80');
+let j = await r.json();
+let c = j.map(function(k){ return +k[4]; });
+let wins = 0, trades = 0;
+for(let i = 20; i < c.length - 1; i++){
+let sma = c.slice(i - 20, i).reduce(function(a,b){ return a + b; }, 0) / 20;
+if((c[i] > sma && c[i+1] > c[i]) || (c[i] < sma && c[i+1] < c[i])) wins++;
+trades++;
+}
+$('backOut').innerText = 'Trades ' + trades + ' Win Rate ' + Math.round(wins / trades * 100) + '%';
+}
+function saveStrat(){ DB.strats.push({ownerId: user.id, name: $('stratName').value, rule: $('stratRule').value}); save(); renderAll(); }
+function propCalc(){
+let size = +$('propSize').value;
+let target = size * +$('propTarget').value / 100;
+let pl = mine().reduce(function(s,t){ return s + t.pl; }, 0);
+$('propOut').innerHTML = 'Target $' + target + '<br>Max DD $' + size * +$('propDD').value / 100 + '<br>Daily DD $' + size * +$('propDaily').value / 100 + '<br>Progress ' + Math.max(0, Math.round(pl / target * 100)) + '%';
+}
+function discScore(){
+let s = [$('d1').checked, $('d2').checked, $('d3').checked].filter(Boolean).length;
+$('discOut').innerText = 'Discipline Score: ' + Math.round(s / 3 * 100) + '%';
+}
+function quiz(){
+let s = +$('q1').value + +$('q2').value + +$('q3').value;
+user.quiz = s; save(); $('quizOut').innerText = 'Umepata ' + s + '/3'; renderAll();
+}
+function createGroup(){
+let code = 'FM-' + Math.floor(1000 + Math.random() * 9000);
+DB.groups.push({name: $('gName').value, code: code, members: [user.id]});
+save(); renderAll(); alert('Code: ' + code);
+}
+function joinGroup(){
+let g = DB.groups.find(function(x){ return x.code === $('gCode').value.trim().toUpperCase(); });
+if(!g) return alert('Code si sahihi');
+if(!g.members.includes(user.id)) g.members.push(user.id);
+save(); renderAll();
+}
+function renderLeader(){
+let rows = DB.users.map(function(u){
+return {name: u.name, pl: DB.trades.filter(function(t){ return t.ownerId === u.id; }).reduce(function(s,t){ return s + t.pl; }, 0)};
+}).sort(function(a,b){ return b.pl - a.pl; });
+$('leaderOut').innerHTML = rows.map(function(r,i){ return '<div class="trade">#' + (i+1) + ' ' + r.name + ' $' + r.pl.toFixed(2) + '</div>'; }).join('');
+}
+function brokerConnect(){ $('brokerOut').innerText = 'Demo imehifadhiwa: ' + $('brokerSel').value; }
+function saveSettings(){
+user.name = $('setName').value;
+if($('tdKey').value) localStorage.setItem('TD_KEY', $('tdKey').value.trim());
+if($('fhKey').value) localStorage.setItem('FINNHUB_KEY', $('fhKey').value.trim());
+save(); $('setOut').innerText = 'Settings zimehifadhiwa'; show();
+}
+function renderAll(){
+let a = mine();
+let pl = a.reduce(function(s,t){ return s + t.pl; }, 0);
+let wr = a.length ? Math.round(a.filter(function(t){ return t.result === 'Win'; }).length / a.length * 100) : 0;
+let profit = a.filter(function(t){ return t.pl > 0; }).reduce(function(s,t){ return s + t.pl; }, 0);
+let loss = Math.abs(a.filter(function(t){ return t.pl < 0; }).reduce(function(s,t){ return s + t.pl; }, 0)) || 1;
+let eq = 10000, peak = 10000, dd = 0;
+let data = [{time: Math.floor(Date.now() / 1000) - a.length * 86400, value: 10000}];
+a.forEach(function(t,i){
+eq += t.pl; peak = Math.max(peak, eq); dd = Math.max(dd, peak - eq);
+data.push({time: Math.floor(Date.now() / 1000) - (a.length - i) * 86400, value: eq});
+});
+$('kBal').innerText = '$' + (10000 + pl);
+$('kWin').innerText = wr + '%';
+$('kPF').innerText = (profit / loss).toFixed(2);
+$('kDD').innerText = '$' + dd;
+$('kPL').innerText = '$' + pl;
+$('kTrades').innerText = a.length;
+$('kDisc').innerText = (a.length ? Math.round(a.filter(function(t){ return t.emo === 'Calm'; }).length / a.length * 100) : 100) + '%';
+$('kQuiz').innerText = (user.quiz || 0) + '/3';
+$('notifs').innerText = a.length ? 'AI Coach na Analytics zimesasishwa' : 'Anza na Calculator kisha Paper Trade';
+$('journalList').innerHTML = a.slice().reverse().map(function(t){ return '<div class="trade"><b>' + t.pair + '</b> ' + t.result + ' $' + t.pl + ' ' + t.emo + ' ' + t.date + '</div>'; }).join('');
+$('analyticsOut').innerHTML = 'Win Rate ' + wr + '%<br>Profit Factor ' + (profit / loss).toFixed(2) + '<br>Drawdown $' + dd + '<br>P/L $' + pl;
+try{
+if(!eqChart){
+eqChart = LightweightCharts.createChart($('equity'), {layout: {background: {color: '#000'}, textColor: '#ddd'}, height: 340});
+eqSeries = eqChart.addAreaSeries({lineColor: '#22c55e'});
+}
+eqSeries.setData(data);
+}catch(e){}
+let emo = {};
+a.forEach(function(t){ emo[t.emo] = (emo[t.emo] || 0) + t.pl; });
+$('psychOut').innerHTML = Object.keys(emo).map(function(e){ return '<div class="trade">' + e + ' $' + emo[e] + '</div>'; }).join('');
+$('groupList').innerHTML = DB.groups.filter(function(g){ return g.members.includes(user.id); }).map(function(g){ return '<div class="trade">' + g.name + ' ' + g.code + '</div>'; }).join('');
+$('stratList').innerHTML = DB.strats.filter(function(s){ return s.ownerId === user.id; }).map(function(s){ return '<div class="trade">' + s.name + '</div>'; }).join('');
+renderLeader();
+}
+function show(){
+$('userBox').innerText = user.name + ' ' + user.code;
+$('welcome').innerText = 'Karibu, ' + user.name;
+$('myCode').innerText = user.code + ' | ' + user.email;
+$('setName').value = user.name;
+let k = localStorage.getItem('TD_KEY') || '';
+let f = localStorage.getItem('FINNHUB_KEY') || '';
+$('tdKey').value = k; $('signalKey').value = k;
+$('fhKey').value = f; $('finnhubKey').value = f;
+renderAll();
+}
+function initChart(){
+chart = LightweightCharts.createChart($('chart'), {layout: {background: {color: '#000'}, textColor: '#ddd'}, height: 340});
+series = chart.addCandlestickSeries({upColor: '#22c55e', downColor: '#ef4444'});
+sma20 = chart.addLineSeries({color: '#facc15', lineWidth: 1});
+sma50 = chart.addLineSeries({color: '#38bdf8', lineWidth: 1});
+}
+async function fetchCandles(){
+try{
+let r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + $('symbol').value + '&interval=' + $('tf').value + '&limit=80');
+let j = await r.json();
+candles = j.map(function(k){ return {time: k[0] / 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4]}; });
 series.setData(candles);
 if($('showSMA').checked){
-sma20.setData(candles.map((d,i)=>i>=19?{time:d.time,value:candles.slice(i-19,i+1).reduce((a,b)=>a+b.close,0)/20}:null).filter(Boolean));
-sma50.setData(candles.map((d,i)=>i>=49?{time:d.time,value:candles.slice(i-49,i+1).reduce((a,b)=>a+b.close,0)/50}:null).filter(Boolean));
-}else{sma20.setData([]);sma50.setData([])}
-$('livePrice').innerText='Live: '+candles[candles.length-1].close}catch(e){}}
-function addLine(){if(!candles.length)return;let p=candles[candles.length-1].close;
-let l=chart.addLineSeries({color:'#f472b6',lineWidth:1});l.setData([{time:candles[0].time,value:p},{time:candles[candles.length-1].time,value:p}]);lines.push(l)}
-function clearLines(){lines.forEach(l=>chart.removeSeries(l));lines=[]}
-async function ticker(){try{let r=await fetch('https://api.binance.com/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]');
-let j=await r.json();$('ticker').innerHTML=j.map(x=>'<b>'+x.symbol+'</b> $'+(+x.price).toLocaleString()).join(' | ')}catch(e){}}
-const SYMBOLS=[
-{market:'Forex',name:'EUR/USD',td:'EUR/USD'},{market:'Forex',name:'GBP/USD',td:'GBP/USD'},
-{market:'Forex',name:'USD/JPY',td:'USD/JPY'},{market:'Forex',name:'USD/CHF',td:'USD/CHF'},
-{market:'Forex',name:'AUD/USD',td:'AUD/USD'},{market:'Forex',name:'USD/CAD',td:'USD/CAD'},
-{market:'Forex',name:'NZD/USD',td:'NZD/USD'},{market:'Forex',name:'EUR/JPY',td:'EUR/JPY'},
-{market:'Forex',name:'GBP/JPY',td:'GBP/JPY'},
-{market:'Metals',name:'Gold XAU/USD',td:'XAU/USD'},{market:'Metals',name:'Silver SLV',td:'SLV'},
-{market:'Crypto',name:'BTC/USD',binance:'BTCUSDT'},{market:'Crypto',name:'ETH/USD',binance:'ETHUSDT'},
-{market:'Crypto',name:'SOL/USD',binance:'SOLUSDT'},{market:'Crypto',name:'BNB/USD',binance:'BNBUSDT'},
-{market:'Crypto',name:'XRP/USD',binance:'XRPUSDT'},{market:'Crypto',name:'DOGE/USD',binance:'DOGEUSDT'},
-{market:'Indices',name:'US100 Nasdaq QQQ',td:'QQQ'},{market:'Indices',name:'US500 S&P SPY',td:'SPY'},
-{market:'Indices',name:'US30 Dow DIA',td:'DIA'},
-{market:'Stocks',name:'Apple AAPL',td:'AAPL'},{market:'Stocks',name:'Tesla TSLA',td:'TSLA'},
-{market:'Stocks',name:'Nvidia NVDA',td:'NVDA'},{market:'Stocks',name:'Microsoft MSFT',td:'MSFT'},
-{market:'Stocks',name:'Amazon AMZN',td:'AMZN'}
-];
-function sma(a,n){return a.slice(-n).reduce((x,y)=>x+y,0)/n}
-function ema(a,n){let k=2/(n+1),e=a[0];for(let i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e}
-function rsi(c){let g=0,l=0;for(let i=c.length-14;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}
-if(l===0)return 100;let rs=(g/14)/(l/14);return 100-100/(1+rs)}
-function analyze(name,market,data){
-let closes=data.map(x=>x.close),price=closes[closes.length-1];
-let s20=sma(closes,20),s50=sma(closes,50),r=rsi(closes);
-let macd=ema(closes,12)-ema(closes,26);
-let support=Math.min(...data.slice(-20).map(x=>x.low));
-let resistance=Math.max(...data.slice(-20).map(x=>x.high));
-let last=data[data.length-1],score=0,reasons=[];
-if(price>s20&&s20>s50){score+=30;reasons.push('Trend juu SMA20/50')}
-else if(price<s20&&s20<s50){score-=30;reasons.push('Trend chini SMA20/50')}
-else reasons.push('Trend haijulikani');
-if(r>55&&r<70){score+=20;reasons.push('RSI bullish '+r.toFixed(0))}
-else if(r<45&&r>30){score-=20;reasons.push('RSI bearish '+r.toFixed(0))}
-else if(r>=70){score-=10;reasons.push('RSI overbought '+r.toFixed(0))}
-else if(r<=30){score+=10;reasons.push('RSI oversold '+r.toFixed(0))}
-else reasons.push('RSI neutral '+r.toFixed(0));
-if(macd>0){score+=20;reasons.push('MACD bullish')}else{score-=20;reasons.push('MACD bearish')}
-let range=resistance-support||price*0.01;
-if(price-support<range*0.25){score+=15;reasons.push('Karibu na support')}
-else if(resistance-price<range*0.25){score-=15;reasons.push('Karibu na resistance')}
-if(last.close>last.open){score+=15;reasons.push('Candle ya mwisho bullish')}
-else{score-=15;reasons.push('Candle ya mwisho bearish')}
-let atr=data.slice(-14).reduce((s,x)=>s+(x.high-x.low),0)/14;
-let signal=score>=60?'BUY':score<=-60?'SELL':'WAIT';
-let sl=signal==='BUY'?price-atr:signal==='SELL'?price+atr:price;
-let tp=signal==='BUY'?price+atr*2:signal==='SELL'?price-atr*2:price;
-return{name:name,market:market,price:price,score:score,signal:signal,confidence:Math.min(95,Math.abs(score)),sl:sl,tp:tp,reasons:reasons};
+sma20.setData(candles.map(function(d,i){
+if(i < 19) return null;
+return {time: d.time, value: candles.slice(i - 19, i + 1).reduce(function(a,b){ return a + b.close; }, 0) / 20};
+}).filter(Boolean));
+sma50.setData(candles.map(function(d,i){
+if(i < 49) return null;
+return {time: d.time, value: candles.slice(i - 49, i + 1).reduce(function(a,b){ return a + b.close; }, 0) / 50};
+}).filter(Boolean));
+}else{
+sma20.setData([]); sma50.setData([]);
 }
-async function getCandles(sym,tf,key){
-if(sym.binance){
-let interval=tf==='1day'?'1d':tf;
-let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+sym.binance+'&interval='+interval+'&limit=80');
-let j=await r.json();return j.map(k=>({open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));
-}
-let cacheKey='TD_'+sym.td+'_'+tf;
-let cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
-if(cached&&Date.now()-cached.time<15*60*1000)return cached.data;
-let url='https://api.twelvedata.com/time_series?symbol='+encodeURIComponent(sym.td)+'&interval='+tf+'&outputsize=80&apikey='+encodeURIComponent(key);
-let r=await fetch(url);let j=await r.json();
-if(!j.values)throw new Error(j.message||'Data haipatikani');
-let data=j.values.slice().reverse().map(v=>({open:+v.open,high:+v.high,low:+v.low,close:+v.close}));
-localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),data:data}));
-return data;
-}
-let NEWS_CACHE=null;
-async function getNews(key){
-if(NEWS_CACHE&&Date.now()-NEWS_CACHE.time<30*60*1000)return NEWS_CACHE.data;
-let all=[];
-for(let cat of ['general','forex','crypto']){
-try{
-let r=await fetch('https://finnhub.io/api/v1/news?category='+cat+'&token='+encodeURIComponent(key));
-let j=await r.json();
-if(Array.isArray(j))all=all.concat(j.slice(0,20));
+$('livePrice').innerText = 'Live: ' + candles[candles.length - 1].close;
 }catch(e){}
 }
-NEWS_CACHE={time:Date.now(),data:all};
+function addLine(){
+if(!candles.length) return;
+let p = candles[candles.length - 1].close;
+let l = chart.addLineSeries({color: '#f472b6', lineWidth: 1});
+l.setData([{time: candles[0].time, value: p}, {time: candles[candles.length - 1].time, value: p}]);
+lines.push(l);
+}
+function clearLines(){ lines.forEach(function(l){ chart.removeSeries(l); }); lines = []; }
+async function ticker(){
+try{
+let r = await fetch('https://api.binance.com/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]');
+let j = await r.json();
+$('ticker').innerHTML = j.map(function(x){ return '<b>' + x.symbol + '</b> $' + (+x.price).toLocaleString(); }).join(' | ');
+}catch(e){}
+}
+const SYMBOLS = [
+{market: 'Forex', name: 'EUR/USD', td: 'EUR/USD'},
+{market: 'Forex', name: 'GBP/USD', td: 'GBP/USD'},
+{market: 'Forex', name: 'USD/JPY', td: 'USD/JPY'},
+{market: 'Forex', name: 'USD/CHF', td: 'USD/CHF'},
+{market: 'Forex', name: 'AUD/USD', td: 'AUD/USD'},
+{market: 'Forex', name: 'USD/CAD', td: 'USD/CAD'},
+{market: 'Forex', name: 'NZD/USD', td: 'NZD/USD'},
+{market: 'Forex', name: 'EUR/JPY', td: 'EUR/JPY'},
+{market: 'Forex', name: 'GBP/JPY', td: 'GBP/JPY'},
+{market: 'Metals', name: 'Gold XAU/USD', td: 'XAU/USD'},
+{market: 'Metals', name: 'Silver SLV', td: 'SLV'},
+{market: 'Crypto', name: 'BTC/USD', binance: 'BTCUSDT'},
+{market: 'Crypto', name: 'ETH/USD', binance: 'ETHUSDT'},
+{market: 'Crypto', name: 'SOL/USD', binance: 'SOLUSDT'},
+{market: 'Crypto', name: 'BNB/USD', binance: 'BNBUSDT'},
+{market: 'Crypto', name: 'XRP/USD', binance: 'XRPUSDT'},
+{market: 'Crypto', name: 'DOGE/USD', binance: 'DOGEUSDT'},
+{market: 'Indices', name: 'US100 Nasdaq QQQ', td: 'QQQ'},
+{market: 'Indices', name: 'US500 S&P SPY', td: 'SPY'},
+{market: 'Indices', name: 'US30 Dow DIA', td: 'DIA'},
+{market: 'Stocks', name: 'Apple AAPL', td: 'AAPL'},
+{market: 'Stocks', name: 'Tesla TSLA', td: 'TSLA'},
+{market: 'Stocks', name: 'Nvidia NVDA', td: 'NVDA'},
+{market: 'Stocks', name: 'Microsoft MSFT', td: 'MSFT'},
+{market: 'Stocks', name: 'Amazon AMZN', td: 'AMZN'}
+];
+function sma(a,n){ return a.slice(-n).reduce(function(x,y){ return x + y; }, 0) / n; }
+function ema(a,n){
+let k = 2 / (n + 1), e = a[0];
+for(let i = 1; i < a.length; i++) e = a[i] * k + e * (1 - k);
+return e;
+}
+function rsi(c){
+let g = 0, l = 0;
+for(let i = c.length - 14; i < c.length; i++){
+let d = c[i] - c[i - 1];
+if(d > 0) g += d; else l -= d;
+}
+if(l === 0) return 100;
+let rs = (g / 14) / (l / 14);
+return 100 - 100 / (1 + rs);
+}
+function analyze(name, market, data){
+let closes = data.map(function(x){ return x.close; });
+let price = closes[closes.length - 1];
+let s20 = sma(closes, 20), s50 = sma(closes, 50), r = rsi(closes);
+let macd = ema(closes, 12) - ema(closes, 26);
+let support = Math.min.apply(null, data.slice(-20).map(function(x){ return x.low; }));
+let resistance = Math.max.apply(null, data.slice(-20).map(function(x){ return x.high; }));
+let last = data[data.length - 1], score = 0, reasons = [];
+if(price > s20 && s20 > s50){ score += 30; reasons.push('Trend juu SMA20/50'); }
+else if(price < s20 && s20 < s50){ score -= 30; reasons.push('Trend chini SMA20/50'); }
+else reasons.push('Trend haijulikani');
+if(r > 55 && r < 70){ score += 20; reasons.push('RSI bullish ' + r.toFixed(0)); }
+else if(r < 45 && r > 30){ score -= 20; reasons.push('RSI bearish ' + r.toFixed(0)); }
+else if(r >= 70){ score -= 10; reasons.push('RSI overbought ' + r.toFixed(0)); }
+else if(r <= 30){ score += 10; reasons.push('RSI oversold ' + r.toFixed(0)); }
+else reasons.push('RSI neutral ' + r.toFixed(0));
+if(macd > 0){ score += 20; reasons.push('MACD bullish'); }
+else{ score -= 20; reasons.push('MACD bearish'); }
+let range = resistance - support || price * 0.01;
+if(price - support < range * 0.25){ score += 15; reasons.push('Karibu na support'); }
+else if(resistance - price < range * 0.25){ score -= 15; reasons.push('Karibu na resistance'); }
+if(last.close > last.open){ score += 15; reasons.push('Candle ya mwisho bullish'); }
+else{ score -= 15; reasons.push('Candle ya mwisho bearish'); }
+let atr = data.slice(-14).reduce(function(s,x){ return s + (x.high - x.low); }, 0) / 14;
+let signal = score >= 60 ? 'BUY' : score <= -60 ? 'SELL' : 'WAIT';
+let sl = signal === 'BUY' ? price - atr : signal === 'SELL' ? price + atr : price;
+let tp = signal === 'BUY' ? price + atr * 2 : signal === 'SELL' ? price - atr * 2 : price;
+return {name: name, market: market, price: price, score: score, signal: signal, confidence: Math.min(95, Math.abs(score)), sl: sl, tp: tp, reasons: reasons};
+}
+async function getCandles(sym, tf, key){
+if(sym.binance){
+let interval = tf === '1day' ? '1d' : tf;
+let r = await fetch('https://api.binance.com/api/v3/klines?symbol=' + sym.binance + '&interval=' + interval + '&limit=80');
+let j = await r.json();
+return j.map(function(k){ return {open: +k[1], high: +k[2], low: +k[3], close: +k[4]}; });
+}
+let cacheKey = 'TD_' + sym.td + '_' + tf;
+let cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+if(cached && Date.now() - cached.time < 15 * 60 * 1000) return cached.data;
+let url = 'https://api.twelvedata.com/time_series?symbol=' + encodeURIComponent(sym.td) + '&interval=' + tf + '&outputsize=80&apikey=' + encodeURIComponent(key);
+let r = await fetch(url);
+let j = await r.json();
+if(!j.values) throw new Error(j.message || 'Data haipatikani');
+let data = j.values.slice().reverse().map(function(v){ return {open: +v.open, high: +v.high, low: +v.low, close: +v.close}; });
+localStorage.setItem(cacheKey, JSON.stringify({time: Date.now(), data: data}));
+return data;
+}
+let NEWS_CACHE = null;
+async function getNews(key){
+if(NEWS_CACHE && Date.now() - NEWS_CACHE.time < 30 * 60 * 1000) return NEWS_CACHE.data;
+let all = [];
+let cats = ['general', 'forex', 'crypto'];
+for(let i = 0; i < cats.length; i++){
+try{
+let r = await fetch('https://finnhub.io/api/v1/news?category=' + cats[i] + '&token=' + encodeURIComponent(key));
+let j = await r.json();
+if(Array.isArray(j)) all = all.concat(j.slice(0, 20));
+}catch(e){}
+}
+NEWS_CACHE = {time: Date.now(), data: all};
 return all;
 }
-function fundamentalScore(sym,news){
-let text=news.map(n=>((n.headline||'')+' '+(n.summary||'')).toLowerCase()).join(' ');
-let score=0,reasons=[];
-let danger=['cpi','fomc','nonfarm','nfp','interest rate decision','inflation report'];
-let hasDanger=danger.some(w=>text.includes(w));
-if(hasDanger)reasons.push('News kubwa ipo: CPI/FOMC/NFP');
-let bullish=['rally','surge','gain','growth','strong','beat','record high','bullish'];
-let bearish=['fall','drop','crash','weak','miss','recession','bearish','selloff'];
-let b=bullish.filter(w=>text.includes(w)).length;
-let s=bearish.filter(w=>text.includes(w)).length;
-if(b>s){score+=40;reasons.push('News sentiment bullish')}
-else if(s>b){score-=40;reasons.push('News sentiment bearish')}
+function fundamentalScore(sym, news){
+let text = news.map(function(n){ return ((n.headline || '') + ' ' + (n.summary || '')).toLowerCase(); }).join(' ');
+let score = 0, reasons = [];
+let danger = ['cpi', 'fomc', 'nonfarm', 'nfp', 'interest rate decision', 'inflation report'];
+let hasDanger = danger.some(function(w){ return text.includes(w); });
+if(hasDanger) reasons.push('News kubwa ipo: CPI/FOMC/NFP');
+let bullish = ['rally', 'surge', 'gain', 'growth', 'strong', 'beat', 'record high', 'bullish'];
+let bearish = ['fall', 'drop', 'crash', 'weak', 'miss', 'recession', 'bearish', 'selloff'];
+let b = bullish.filter(function(w){ return text.includes(w); }).length;
+let s = bearish.filter(function(w){ return text.includes(w); }).length;
+if(b > s){ score += 40; reasons.push('News sentiment bullish'); }
+else if(s > b){ score -= 40; reasons.push('News sentiment bearish'); }
 else reasons.push('News sentiment neutral');
-if(sym.market==='Metals'&&text.includes('dollar')&&text.includes('strong')){
-score-=30;reasons.push('Dollar ina nguvu, presha kwa Gold');
+if(sym.market === 'Metals' && text.includes('dollar') && text.includes('strong')){
+score -= 30; reasons.push('Dollar ina nguvu, presha kwa Gold');
 }
-if(sym.market==='Metals'&&text.includes('dollar')&&text.includes('weak')){
-score+=30;reasons.push('Dollar dhaifu, nguvu kwa Gold');
+if(sym.market === 'Metals' && text.includes('dollar') && text.includes('weak')){
+score += 30; reasons.push('Dollar dhaifu, nguvu kwa Gold');
 }
-return{score:Math.max(-100,Math.min(100,score)),reasons:reasons,hasDanger:hasDanger};
+return {score: Math.max(-100, Math.min(100, score)), reasons: reasons, hasDanger: hasDanger};
 }
 async function scanSignals(){
-let key=$('signalKey').value.trim();
-if(key)localStorage.setItem('TD_KEY',key);
-let fkey=$('finnhubKey').value.trim()||localStorage.getItem('FINNHUB_KEY')||'';
-if(fkey)localStorage.setItem('FINNHUB_KEY',fkey);
-$('signalStatus').innerText='Inasoma news za Fundamental...';
-let news=fkey?await getNews(fkey):[];
-let market=$('signalMarket').value,tf=$('signalTf').value;
-let list=SYMBOLS.filter(s=>market==='all'||s.market===market);
-if(list.some(s=>s.td)&&!key)return alert('Weka Twelve Data API Key kwanza');
-$('signalList').innerHTML='';let results=[];
-for(let i=0;i<list.length;i++){
-let sym=list[i];
-$('signalStatus').innerText='Inachambua '+(i+1)+'/'+list.length+': '+sym.name;
+let key = $('signalKey').value.trim();
+if(key) localStorage.setItem('TD_KEY', key);
+let fkey = $('finnhubKey').value.trim() || localStorage.getItem('FINNHUB_KEY') || '';
+if(fkey) localStorage.setItem('FINNHUB_KEY', fkey);
+$('signalStatus').innerText = 'Inasoma news za Fundamental...';
+let news = fkey ? await getNews(fkey) : [];
+let market = $('signalMarket').value, tf = $('signalTf').value;
+let list = SYMBOLS.filter(function(s){ return market === 'all' || s.market === market; });
+if(list.some(function(s){ return s.td; }) && !key) return alert('Weka Twelve Data API Key kwanza');
+$('signalList').innerHTML = '';
+let results = [];
+for(let i = 0; i < list.length; i++){
+let sym = list[i];
+$('signalStatus').innerText = 'Inachambua ' + (i + 1) + '/' + list.length + ': ' + sym.name;
 try{
-let data=await getCandles(sym,tf,key);
-if(data.length>=50){
-let tech=analyze(sym.name,sym.market,data);
-let fund=fundamentalScore(sym,news);
-let finalScore=Math.round(tech.score*0.6+fund.score*0.4);
-let finalSignal=finalScore>=50?'BUY':finalScore<=-50?'SELL':'WAIT';
-if(fund.hasDanger&&Math.abs(finalScore)<80)finalSignal='WAIT';
-let atr=data.slice(-14).reduce((s,x)=>s+(x.high-x.low),0)/14;
-let sl=finalSignal==='BUY'?tech.price-atr:finalSignal==='SELL'?tech.price+atr:tech.price;
-let tp=finalSignal==='BUY'?tech.price+atr*2:finalSignal==='SELL'?tech.price-atr*2:tech.price;
-results.push({name:tech.name,market:tech.market,price:tech.price,score:finalScore,signal:finalSignal,sl:sl,tp:tp,confidence:Math.min(95,Math.abs(finalScore)),reasons:tech.reasons.concat(['Fundamental: '+fund.reasons.join(', ')])});
+let data = await getCandles(sym, tf, key);
+if(data.length >= 50){
+let tech = analyze(sym.name, sym.market, data);
+let fund = fundamentalScore(sym, news);
+let finalScore = Math.round(tech.score * 0.6 + fund.score * 0.4);
+let finalSignal = finalScore >= 50 ? 'BUY' : finalScore <= -50 ? 'SELL' : 'WAIT';
+if(fund.hasDanger && Math.abs(finalScore) < 80) finalSignal = 'WAIT';
+let atr = data.slice(-14).reduce(function(s,x){ return s + (x.high - x.low); }, 0) / 14;
+let sl = finalSignal === 'BUY' ? tech.price - atr : finalSignal === 'SELL' ? tech.price + atr : tech.price;
+let tp = finalSignal === 'BUY' ? tech.price + atr * 2 : finalSignal === 'SELL' ? tech.price - atr * 2 : tech.price;
+results.push({name: tech.name, market: tech.market, price: tech.price, score: finalScore, signal: finalSignal, sl: sl, tp: tp, confidence: Math.min(95, Math.abs(finalScore)), reasons: tech.reasons.concat(['Fundamental: ' + fund.reasons.join(', ')])});
 }
 }catch(e){
-results.push({name:sym.name,market:sym.market,signal:'WAIT',score:0,confidence:0,price:0,sl:0,tp:0,reasons:['Data haipatikani: '+e.message]});
+results.push({name: sym.name, market: sym.market, signal: 'WAIT', score: 0, confidence: 0, price: 0, sl: 0, tp: 0, reasons: ['Data haipatikani: ' + e.message]});
 }
-if(sym.td&&i<list.length-1)await sleep(8000);
+if(sym.td && i < list.length - 1) await sleep(8000);
 }
-results.sort((a,b)=>Math.abs(b.score)-Math.abs(a.score));
-$('signalStatus').innerText='Imemaliza. Technical 60% + Fundamental 40%';
-$('signalList').innerHTML=results.map(r=>{
-let cls=r.signal==='BUY'?'buy':r.signal==='SELL'?'sell':'wait';
-return '<div class="signal"><b>'+r.name+'</b> <span class="small">'+r.market+'</span><br>'+
-'<span class="'+cls+'">'+r.signal+'</span> Confidence '+r.confidence+'% Score '+r.score+'<br>'+
-'Entry: '+fmt(r.price)+'<br>Stop Loss: '+fmt(r.sl)+'<br>Take Profit: '+fmt(r.tp)+'<br>'+
-'<span class="small">'+r.reasons.join(' | ')+'</span></div>';
+results.sort(function(a,b){ return Math.abs(b.score) - Math.abs(a.score); });
+$('signalStatus').innerText = 'Imemaliza. Technical 60% + Fundamental 40%';
+$('signalList').innerHTML = results.map(function(r){
+let cls = r.signal === 'BUY' ? 'buy' : r.signal === 'SELL' ? 'sell' : 'wait';
+return '<div class="signal"><b>' + r.name + '</b> <span class="small">' + r.market + '</span><br>' +
+'<span class="' + cls + '">' + r.signal + '</span> Confidence ' + r.confidence + '% Score ' + r.score + '<br>' +
+'Entry: ' + fmt(r.price) + '<br>Stop Loss: ' + fmt(r.sl) + '<br>Take Profit: ' + fmt(r.tp) + '<br>' +
+'<span class="small">' + r.reasons.join(' | ') + '</span></div>';
 }).join('');
 }
-initChart();fetchCandles();ticker();setInterval(function(){fetchCandles();ticker()},30000);show();
+initChart();
+fetchCandles();
+ticker();
+setInterval(function(){ fetchCandles(); ticker(); }, 30000);
+show();
 </script>
 </body>
 </html>
