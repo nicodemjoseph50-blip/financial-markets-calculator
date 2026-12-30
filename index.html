@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FINANCIAL MARKETS v28</title>
+<title>FINANCIAL MARKETS v28.1</title>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -22,7 +22,7 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 #authBox{max-width:480px;margin:30px auto;padding:16px;width:100%}
 </style></head><body>
 
-<div id="authBox"><div class="card"><h2>🔐 FINANCIAL MARKETS v28</h2><p class="small">Ingia kwanza kuona features zote 17</p>
+<div id="authBox"><div class="card"><h2>🔐 FINANCIAL MARKETS v28.1</h2><p class="small">Ingia kwanza kuona features zote 17</p>
 <label>Jina</label><input id="authName" placeholder="Jina lako">
 <label>Email</label><input id="authEmail" type="email">
 <label>Password</label><input id="authPass" type="password">
@@ -32,7 +32,7 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <button class="btn2" style="width:100%" onclick="forgotPassword()">Nimesahau Password</button>
 <p id="authStatus" class="small">Hujaingia bado</p></div></div>
 
-<div class="sidebar hidden" id="sidebar"><h2>FM <span>v28</span></h2><p class="small">17/17 Features + Login</p><br>
+<div class="sidebar hidden" id="sidebar"><h2>FM <span>v28.1</span></h2><p class="small">17/17 Features + Login</p><br>
 <button class="nav active" onclick="go('home',this)">🏠 <b>1. Home</b></button>
 <button class="nav" onclick="go('markets',this)">📈 <b>2. Live Markets</b></button>
 <button class="nav" onclick="go('charts',this)">📊 <b>3. Charts</b></button>
@@ -151,6 +151,10 @@ firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),fs=firebase.fi
 let DB=JSON.parse(localStorage.getItem('FM_DB')||'{"users":[],"trades":[],"groups":[],"strats":[]}');
 let user=null,candles=[],lines=[],chart,series,sma20,sma50,eqChart,eqSeries,chartReady=false;
 function save(){localStorage.setItem('FM_DB',JSON.stringify(DB));}
+function normalizeTrade(t){t.pl=Number(t.pl??t.profit??0);if(!isFinite(t.pl))t.pl=0;
+ t.pair=t.pair||t.symbol||'EURUSD';t.result=t.result||(t.pl>0?'Win':t.pl<0?'Loss':'Breakeven');
+ t.emo=t.emo||'Calm';t.date=t.date||new Date(t.time||Date.now()).toLocaleDateString();return t;}
+DB.trades=(DB.trades||[]).map(normalizeTrade);
 function emailRegister(){auth.createUserWithEmailAndPassword($('authEmail').value.trim(),$('authPass').value).then(c=>c.user.updateProfile({displayName:$('authName').value.trim()})).catch(e=>$('authStatus').innerText=e.message);}
 function emailLogin(){auth.signInWithEmailAndPassword($('authEmail').value.trim(),$('authPass').value).catch(e=>$('authStatus').innerText=e.message);}
 function googleLogin(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>$('authStatus').innerText=e.message);}
@@ -165,12 +169,13 @@ auth.onAuthStateChanged(async u=>{
   if(!chartReady){initChart();chartReady=true;}fetchCandles();ticker();
  }else{user=null;$('authBox').classList.remove('hidden');$('sidebar').classList.add('hidden');$('mainBox').classList.add('hidden');}
 });
-async function loadCloudTrades(){try{let s=await fs.collection('trades').where('ownerId','==',user.id).get(),a=[];s.forEach(d=>a.push(d.data()));
+async function loadCloudTrades(){try{let s=await fs.collection('trades').where('ownerId','==',user.id).get(),a=[];
+ s.forEach(d=>a.push(normalizeTrade(d.data())));
  if(a.length){DB.trades=DB.trades.filter(t=>t.ownerId!==user.id).concat(a);save();}}catch(e){}}
 async function saveTradeCloud(t){try{await fs.collection('trades').doc(String(t.id)).set(t);}catch(e){}}
 function go(id,el){document.querySelectorAll('#mainBox section').forEach(s=>s.classList.add('hidden'));$('sec-'+id).classList.remove('hidden');
  document.querySelectorAll('.nav').forEach(b=>b.classList.remove('active'));el.classList.add('active');if(id==='charts')fetchCandles();}
-function mine(){return user?DB.trades.filter(t=>t.ownerId===user.id):[];}
+function mine(){return user?DB.trades.map(normalizeTrade).filter(t=>t.ownerId===user.id):[];}
 function addTrade(){if(!$('jPair').value)return alert('Weka pair');
  let t={id:Date.now(),ownerId:user.id,pair:$('jPair').value,result:$('jResult').value,pl:+$('jPL').value||0,emo:$('jEmo').value,note:$('jNote').value,date:new Date().toLocaleDateString(),type:'manual'};
  DB.trades.push(t);save();saveTradeCloud(t);renderAll();}
@@ -182,8 +187,7 @@ function calc(){let riskAmt=+$('bal').value*+$('risk').value/100,lot=riskAmt/(+$
 function checkRisk(){let loss=mine().filter(t=>t.date===new Date().toLocaleDateString()&&t.pl<0).reduce((s,t)=>s+t.pl,0);
  $('riskOut').innerText=loss<=-+$('dailyLimit').value?'SIMAMA! Daily limit imefikiwa':'Sawa. Hasara leo $'+loss;}
 function aiCoach(){let a=mine();if(a.length<3)return $('aiOut').innerText='Jaza trades 3+';
- let wr=Math.round(a.filter(t=>t.result==='Win').length/a.length*100);
- let emo={};a.forEach(t=>emo[t.emo]=(emo[t.emo]||0)+t.pl);
+ let wr=Math.round(a.filter(t=>t.result==='Win').length/a.length*100),emo={};a.forEach(t=>emo[t.emo]=(emo[t.emo]||0)+t.pl);
  let worst=Object.keys(emo).sort((x,y)=>emo[x]-emo[y])[0];
  $('aiOut').innerHTML='Win Rate: '+wr+'%<br>Emotion yenye hasara zaidi: '+worst+' ($'+emo[worst]+')<br>Fuata plan, heshimu SL, usifanye revenge.';}
 async function backtest(){let j=await(await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=80')).json(),c=j.map(k=>+k[4]),wins=0,trades=0;
@@ -196,7 +200,7 @@ function discScore(){let s=[$('d1').checked,$('d2').checked,$('d3').checked].fil
 function quiz(){let s=+$('q1').value+$('q2').value+$('q3').value;user.quiz=s;let u=DB.users.find(x=>x.id===user.id);if(u)u.quiz=s;save();$('quizOut').innerText='Umepata '+s+'/3';renderAll();}
 function createGroup(){let code='FM-'+Math.floor(1000+Math.random()*9000);DB.groups.push({name:$('gName').value,code,members:[user.id]});save();renderAll();alert('Code: '+code);}
 function joinGroup(){let g=DB.groups.find(x=>x.code===$('gCode').value.trim().toUpperCase());if(!g)return alert('Code si sahihi');if(!g.members.includes(user.id))g.members.push(user.id);save();renderAll();}
-function renderLeader(){let rows=DB.users.map(u=>({name:u.name,pl:DB.trades.filter(t=>t.ownerId===u.id).reduce((s,t)=>s+t.pl,0)})).sort((a,b)=>b.pl-a.pl);
+function renderLeader(){let rows=DB.users.map(u=>({name:u.name,pl:DB.trades.map(normalizeTrade).filter(t=>t.ownerId===u.id).reduce((s,t)=>s+t.pl,0)})).sort((a,b)=>b.pl-a.pl);
  $('leaderOut').innerHTML=rows.map((r,i)=>'<div class="trade">#'+(i+1)+' '+r.name+' $'+r.pl.toFixed(2)+'</div>').join('');}
 function brokerConnect(){$('brokerOut').innerText='Demo imehifadhiwa: '+$('brokerSel').value;}
 function saveSettings(){user.name=$('setName').value;if($('tdKey').value)localStorage.setItem('TD_KEY',$('tdKey').value.trim());
