@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FINANCIAL MARKETS v30</title>
+<title>FINANCIAL MARKETS v31</title>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -22,12 +22,12 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 .plan{background:#111c33;border:1px dashed #facc15;border-radius:10px;padding:10px;margin:8px 0}
 #authBox{max-width:480px;margin:30px auto;padding:16px;width:100%}
 </style></head><body>
-<div id="authBox"><div class="card"><h2>🔐 FINANCIAL MARKETS v30</h2><p class="small">Ingia kwanza kuona features zote 17</p>
+<div id="authBox"><div class="card"><h2>🔐 FINANCIAL MARKETS v31</h2><p class="small">Ingia kwanza kuona features zote 17</p>
 <label>Jina</label><input id="authName"><label>Email</label><input id="authEmail" type="email"><label>Password</label><input id="authPass" type="password">
 <button class="btn" onclick="emailRegister()">Jisajili</button><button class="btn2" style="width:100%" onclick="emailLogin()">Ingia</button>
 <button class="btn" onclick="googleLogin()">Ingia na Google</button><button class="btn2" style="width:100%" onclick="forgotPassword()">Nimesahau Password</button>
 <p id="authStatus" class="small">Hujaingia bado</p></div></div>
-<div class="sidebar hidden" id="sidebar"><h2>FM <span>v30</span></h2><p class="small">17/17 + Cloud + AI Haraka</p><br>
+<div class="sidebar hidden" id="sidebar"><h2>FM <span>v31</span></h2><p class="small">17/17 + S/R Karibu + Calc Gold/JPY</p><br>
 <button class="nav active" onclick="go('home',this)">🏠 <b>1. Home</b></button>
 <button class="nav" onclick="go('markets',this)">📈 <b>2. Live Markets</b></button>
 <button class="nav" onclick="go('charts',this)">📊 <b>3. Charts</b></button>
@@ -63,12 +63,20 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <label>Direction</label><select id="ptDir"><option>BUY</option><option>SELL</option></select>
 <label>Amount</label><input id="ptAmt" type="number" value="100"><label>Result</label><select id="ptResult"><option>Win</option><option>Loss</option></select>
 <button class="btn" onclick="paperTrade()">Weka Paper Trade</button><p id="paperMsg"></p></div></section>
-<section id="sec-calc" class="hidden"><div class="card"><h3>Trading Calculator</h3>
-<label>Balance</label><input id="bal" type="number" value="1000"><label>Risk %</label><input id="risk" type="number" value="1">
-<label>Stop Loss pips</label><input id="sl" type="number" value="20"><label>Take Profit pips</label><input id="tp" type="number" value="40">
-<label>Pip Value</label><input id="pip" type="number" value="10"><label>Leverage</label><select id="lev"><option>100</option><option>500</option><option>1000</option></select>
+<section id="sec-calc" class="hidden"><div class="card"><h3>🧮 Calculator Sahihi v31</h3>
+<label>Instrument</label><select id="calcInst" onchange="calcHint()">
+<option value="forex">Forex Major (EUR/USD, GBP/USD, AUD/USD)</option>
+<option value="jpy">Forex JPY (USD/JPY, GBP/JPY, EUR/JPY)</option>
+<option value="gold">Gold XAU/USD</option>
+<option value="silver">Silver XAG/USD</option>
+<option value="crypto">Crypto (BTC/USD)</option>
+</select><p id="calcHint" class="small"></p>
+<label>Bei ya sasa (kwa JPY weka bei ya USD/JPY, mfano 155.20)</label><input id="calcPrice" type="number" step="any" value="155">
+<label>Balance $</label><input id="bal" type="number" value="1000"><label>Risk %</label><input id="risk" type="number" value="1">
+<label>Stop Loss (pips)</label><input id="sl" type="number" value="20"><label>Take Profit (pips)</label><input id="tp" type="number" value="40">
+<label>Leverage</label><select id="lev"><option>100</option><option>500</option><option>1000</option></select>
 <button class="btn" onclick="calc()">Hesabu</button><div id="calcOut"></div>
-<label>Daily Loss Limit</label><input id="dailyLimit" type="number" value="50">
+<label>Daily Loss Limit $</label><input id="dailyLimit" type="number" value="50">
 <button class="btn2" onclick="checkRisk()">Angalia Risk</button><p id="riskOut"></p></div></section>
 <section id="sec-coach" class="hidden"><div class="card"><h3>AI Trading Coach</h3><button class="btn" onclick="aiCoach()">Chambua</button><div id="aiOut"></div></div></section>
 <section id="sec-journal" class="hidden"><div class="card"><h3>Trading Journal</h3>
@@ -112,8 +120,8 @@ label{font-size:12px;color:#94a3b8}.hidden{display:none}.small{font-size:13px;co
 <label>Name</label><input id="setName"><label>Twelve Data API Key</label><input id="tdKey" type="password">
 <label>Finnhub API Key</label><input id="fhKey" type="password">
 <button class="btn" onclick="saveSettings()">Hifadhi</button><p id="setOut"></p></div></section>
-<section id="sec-signals" class="hidden"><div class="card"><h3>🎯 AI Signals v30 Haraka</h3>
-<p class="small">Technical + Fundamental + Price Action. WAIT ina mpango wa kusubiri. Signal si ahadi ya profit.</p>
+<section id="sec-signals" class="hidden"><div class="card"><h3>🎯 AI Signals v31</h3>
+<p class="small">Support/Resistance ya karibu yenye miguso. WAIT ina mpango unaofikika. Signal si ahadi ya profit.</p>
 <label>Twelve Data API Key</label><input id="signalKey" type="password">
 <label>Finnhub API Key</label><input id="finnhubKey" type="password">
 <label>Soko</label><select id="signalMarket"><option value="all">Masoko Yote</option><option value="Forex">Forex pairs 28</option><option value="Metals">Gold na Silver</option><option value="Crypto">Crypto</option><option value="Indices">Indices</option><option value="Stocks">Stocks</option></select>
@@ -141,7 +149,7 @@ auth.onAuthStateChanged(async u=>{
   try{let doc=await fs.collection('users').doc(u.uid).get();if(doc.exists&&doc.data().quiz)user.quiz=doc.data().quiz;}catch(e){}
   fs.collection('users').doc(u.uid).set({name:user.name,email:user.email,code:user.code,quiz:user.quiz},{merge:true});
   if(!DB.users.find(x=>x.id===user.id))DB.users.push(user);save();
-  await loadCloudTrades();await loadCloudGroups();await loadCloudStrategies();show();
+  await loadCloudTrades();await loadCloudGroups();await loadCloudStrategies();show();calcHint();
   if(!chartReady){initChart();chartReady=true;}fetchCandles();ticker();
  }else{user=null;$('authBox').classList.remove('hidden');$('sidebar').classList.add('hidden');$('mainBox').classList.add('hidden');}
 });
@@ -153,7 +161,25 @@ function go(id,el){document.querySelectorAll('#mainBox section').forEach(s=>s.cl
 function mine(){return user?DB.trades.map(normalizeTrade).filter(t=>t.ownerId===user.id):[];}
 function addTrade(){if(!$('jPair').value)return alert('Weka pair');let t={id:Date.now(),ownerId:user.id,pair:$('jPair').value,result:$('jResult').value,pl:+$('jPL').value||0,emo:$('jEmo').value,note:$('jNote').value,date:new Date().toLocaleDateString(),type:'manual'};DB.trades.push(t);save();saveTradeCloud(t);renderAll();}
 function paperTrade(){let amt=+$('ptAmt').value||0,win=$('ptResult').value==='Win';let t={id:Date.now(),ownerId:user.id,pair:$('ptSymbol').value+' PAPER',result:$('ptResult').value,pl:win?amt:-amt,emo:'Calm',note:$('ptDir').value,date:new Date().toLocaleDateString(),type:'paper'};DB.trades.push(t);save();saveTradeCloud(t);renderAll();$('paperMsg').innerText='Paper trade imeingia Journal';}
-function calc(){let riskAmt=+$('bal').value*+$('risk').value/100,lot=riskAmt/(+$('sl').value*+$('pip').value),rr=+$('tp').value/+$('sl').value;$('calcOut').innerHTML='Lot: '+lot.toFixed(2)+'<br>Risk: $'+riskAmt.toFixed(2)+'<br>TP: $'+(riskAmt*rr).toFixed(2)+'<br>RR: 1:'+rr.toFixed(2)+'<br>Margin: $'+(lot*100000/+$('lev').value).toFixed(2);}
+function calcHint(){let v=$('calcInst').value;
+ let h={forex:'1 pip = 0.0001 | 1 lot = 100,000 | Pip value $10 kwa lot 1.00',
+ jpy:'1 pip = 0.01 | 1 lot = 100,000 | Pip value inategemea bei ya USD/JPY uliyoweka',
+ gold:'Gold: 1 pip = 0.10 ($0.10) | 1 lot = 100 oz | Pip value $10 kwa lot 1.00. SL ya $5.00 = pips 50',
+ silver:'Silver: 1 pip = 0.01 | 1 lot = 5,000 oz | Pip value $50 kwa lot 1.00',
+ crypto:'BTC: 1 pip = $1 | 1 lot = 1 BTC | Pip value $1 kwa lot 1.00'};
+ $('calcHint').innerText=h[v];}
+function calc(){let inst=$('calcInst').value,price=+$('calcPrice').value||155;
+ let pipValue=10,contract=100000;
+ if(inst==='jpy'){pipValue=1000/price;contract=100000;}
+ if(inst==='gold'){pipValue=10;contract=100;}
+ if(inst==='silver'){pipValue=50;contract=5000;}
+ if(inst==='crypto'){pipValue=1;contract=1;}
+ let riskAmt=+$('bal').value*+$('risk').value/100;
+ let lot=riskAmt/(+$('sl').value*pipValue);
+ let rr=+$('tp').value/+$('sl').value;
+ let margin=(inst==='gold'||inst==='silver'||inst==='crypto')?(lot*contract*price/+$('lev').value):(lot*100000/+$('lev').value);
+ if(inst==='gold'&&price<100)margin=lot*100*2300/+$('lev').value;
+ $('calcOut').innerHTML='<b>Lot Size: '+lot.toFixed(2)+'</b> ('+(lot*100).toFixed(0)+' micro lots)<br>Pip Value kwa lot 1.00: $'+pipValue.toFixed(2)+'<br>Risk: $'+riskAmt.toFixed(2)+'<br>Ukigusa TP: +$'+(riskAmt*rr).toFixed(2)+'<br>RR: 1:'+rr.toFixed(2)+'<br>Margin inayohitajika takriban: $'+margin.toFixed(2)+(lot<0.01?'<br><span class="sell">Onyo: Lot chini ya 0.01, punguza SL au ongeza balance</span>':'');}
 function checkRisk(){let loss=mine().filter(t=>t.date===new Date().toLocaleDateString()&&t.pl<0).reduce((s,t)=>s+t.pl,0);$('riskOut').innerText=loss<=-+$('dailyLimit').value?'SIMAMA! Daily limit imefikiwa':'Sawa. Hasara leo $'+loss;}
 function aiCoach(){let a=mine();if(a.length<3)return $('aiOut').innerText='Jaza trades 3+';let wr=Math.round(a.filter(t=>t.result==='Win').length/a.length*100),emo={};a.forEach(t=>emo[t.emo]=(emo[t.emo]||0)+t.pl);let worst=Object.keys(emo).sort((x,y)=>emo[x]-emo[y])[0];$('aiOut').innerHTML='Win Rate: '+wr+'%<br>Emotion yenye hasara zaidi: '+worst+' ($'+emo[worst]+')<br>Fuata plan, heshimu SL.';}
 async function backtest(){let j=await(await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=4h&limit=80')).json(),c=j.map(k=>+k[4]),wins=0,trades=0;for(let i=20;i<c.length-1;i++){let sma=c.slice(i-20,i).reduce((a,b)=>a+b,0)/20;if((c[i]>sma&&c[i+1]>c[i])||(c[i]<sma&&c[i+1]<c[i]))wins++;trades++;}$('backOut').innerText='Trades '+trades+' Win Rate '+Math.round(wins/trades*100)+'%';}
@@ -166,7 +192,7 @@ async function joinGroup(){let code=$('gCode').value.trim().toUpperCase();if(!co
 function renderLeader(){$('leaderOut').innerHTML='<div class="trade">#1 '+user.name+' $'+mine().reduce((s,t)=>s+t.pl,0).toFixed(2)+'</div>';}
 function brokerConnect(){$('brokerOut').innerText='Demo imehifadhiwa: '+$('brokerSel').value;}
 function saveSettings(){user.name=$('setName').value;if($('tdKey').value)localStorage.setItem('TD_KEY',$('tdKey').value.trim());if($('fhKey').value)localStorage.setItem('FINNHUB_KEY',$('fhKey').value.trim());fs.collection('users').doc(user.id).set({name:user.name},{merge:true});save();$('setOut').innerText='Settings zimehifadhiwa';show();}
-function renderAll(){if(!user)return;let a=mine(),pl=a.reduce((s,t)=>s+t.pl,0);let wr=a.length?Math.round(a.filter(t=>t.result==='Win').length/a.length*100):0;let profit=a.filter(t=>t.pl>0).reduce((s,t)=>s+t.pl,0),loss=Math.abs(a.filter(t=>t.pl<0).reduce((s,t)=>s+t.pl,0))||1;let eq=10000,peak=10000,dd=0,data=[{time:Math.floor(Date.now()/1000)-a.length*86400,value:10000}];a.forEach((t,i)=>{eq+=t.pl;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq);data.push({time:Math.floor(Date.now()/1000)-(a.length-i)*86400,value:eq});});$('kBal').innerText='$'+(10000+pl);$('kWin').innerText=wr+'%';$('kPF').innerText=(profit/loss).toFixed(2);$('kDD').innerText='$'+dd;$('kPL').innerText='$'+pl;$('kTrades').innerText=a.length;$('kDisc').innerText=(a.length?Math.round(a.filter(t=>t.emo==='Calm').length/a.length*100):100)+'%';$('kQuiz').innerText=(user.quiz||0)+'/3';$('notifs').innerText=a.length?'AI Coach na Analytics zimesasishwa':'Anza na Calculator kisha Paper Trade';$('journalList').innerHTML=a.slice().reverse().map(t=>'<div class="trade"><b>'+t.pair+'</b> '+t.result+' $'+t.pl+' '+t.emo+' '+t.date+'</div>').join('');$('analyticsOut').innerHTML='Win Rate '+wr+'%<br>Profit Factor '+(profit/loss).toFixed(2)+'<br>Drawdown $'+dd+'<br>P/L $'+pl;try{if(!eqChart){eqChart=LightweightCharts.createChart($('equity'),{layout:{background:{color:'#000'},textColor:'#ddd'},height:340});eqSeries=eqChart.addAreaSeries({lineColor:'#22c55e'});}eqSeries.setData(data);}catch(e){}let emo={};a.forEach(t=>emo[t.emo]=(emo[t.emo]||0)+t.pl);$('psychOut').innerHTML=Object.keys(emo).map(e=>'<div class="trade">'+e+' $'+emo[e]+'</div>').join('');$('groupList').innerHTML=DB.groups.length?DB.groups.map(g=>'<div class="trade">'+g.name+' <b>'+g.code+'</b> Wanachama: '+(g.members?g.members.length:1)+'</div>').join(''):'<p class="small">Huna group bado</p>';$('stratList').innerHTML=DB.strats.length?DB.strats.map(s=>'<div class="trade">'+s.name+' ('+s.rule+')</div>').join(''):'<p class="small">Huna strategy bado</p>';renderLeader();}
+function renderAll(){if(!user)return;let a=mine(),pl=a.reduce((s,t)=>s+t.pl,0);let wr=a.length?Math.round(a.filter(t=>t.result==='Win').length/a.length*100):0;let profit=a.filter(t=>t.pl>0).reduce((s,t)=>s+t.pl,0),loss=Math.abs(a.filter(t=>t.pl<0).reduce((s,t)=>s+t.pl,0))||1;let eq=10000,peak=10000,dd=0,pts=[{time:Math.floor(Date.now()/1000)-a.length*86400,value:10000}];a.forEach((t,i)=>{eq+=t.pl;peak=Math.max(peak,eq);dd=Math.max(dd,peak-eq);pts.push({time:Math.floor(Date.now()/1000)-(a.length-i)*86400,value:eq});});$('kBal').innerText='$'+(10000+pl);$('kWin').innerText=wr+'%';$('kPF').innerText=(profit/loss).toFixed(2);$('kDD').innerText='$'+dd;$('kPL').innerText='$'+pl;$('kTrades').innerText=a.length;$('kDisc').innerText=(a.length?Math.round(a.filter(t=>t.emo==='Calm').length/a.length*100):100)+'%';$('kQuiz').innerText=(user.quiz||0)+'/3';$('notifs').innerText=a.length?'AI Coach na Analytics zimesasishwa':'Anza na Calculator kisha Paper Trade';$('journalList').innerHTML=a.slice().reverse().map(t=>'<div class="trade"><b>'+t.pair+'</b> '+t.result+' $'+t.pl+' '+t.emo+' '+t.date+'</div>').join('');$('analyticsOut').innerHTML='Win Rate '+wr+'%<br>Profit Factor '+(profit/loss).toFixed(2)+'<br>Drawdown $'+dd+'<br>P/L $'+pl;try{if(!eqChart){eqChart=LightweightCharts.createChart($('equity'),{layout:{background:{color:'#000'},textColor:'#ddd'},height:340});eqSeries=eqChart.addAreaSeries({lineColor:'#22c55e'});}eqSeries.setData(pts);}catch(e){}let emo={};a.forEach(t=>emo[t.emo]=(emo[t.emo]||0)+t.pl);$('psychOut').innerHTML=Object.keys(emo).map(e=>'<div class="trade">'+e+' $'+emo[e]+'</div>').join('');$('groupList').innerHTML=DB.groups.length?DB.groups.map(g=>'<div class="trade">'+g.name+' <b>'+g.code+'</b> Wanachama: '+(g.members?g.members.length:1)+'</div>').join(''):'<p class="small">Huna group bado</p>';$('stratList').innerHTML=DB.strats.length?DB.strats.map(s=>'<div class="trade">'+s.name+' ('+s.rule+')</div>').join(''):'<p class="small">Huna strategy bado</p>';renderLeader();}
 function show(){$('userBox').innerText=user.name+' '+user.code;$('welcome').innerText='Karibu, '+user.name;$('myCode').innerText=user.code+' | '+user.email;$('setName').value=user.name;let k=localStorage.getItem('TD_KEY')||'',f=localStorage.getItem('FINNHUB_KEY')||'';$('tdKey').value=k;$('signalKey').value=k;$('fhKey').value=f;$('finnhubKey').value=f;renderAll();}
 function initChart(){chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#000'},textColor:'#ddd'},height:340});series=chart.addCandlestickSeries({upColor:'#22c55e',downColor:'#ef4444'});sma20=chart.addLineSeries({color:'#facc15',lineWidth:1});sma50=chart.addLineSeries({color:'#38bdf8',lineWidth:1});}
 async function fetchCandles(){if(!chart)return;try{let j=await(await fetch('https://api.binance.com/api/v3/klines?symbol='+$('symbol').value+'&interval='+$('tf').value+'&limit=80')).json();candles=j.map(k=>({time:k[0]/1000,open:+k[1],high:+k[2],low:+k[3],close:+k[4]}));series.setData(candles);if($('showSMA').checked){sma20.setData(candles.map((d,i)=>i<19?null:{time:d.time,value:candles.slice(i-19,i+1).reduce((a,b)=>a+b.close,0)/20}).filter(Boolean));sma50.setData(candles.map((d,i)=>i<49?null:{time:d.time,value:candles.slice(i-49,i+1).reduce((a,b)=>a+b.close,0)/50}).filter(Boolean));}else{sma20.setData([]);sma50.setData([]);}$('livePrice').innerText='Live: '+candles[candles.length-1].close;}catch(e){}}
@@ -183,39 +209,56 @@ SYMBOLS.push({market:'Indices',name:'US100 Nasdaq QQQ',td:'QQQ'},{market:'Indice
 function sma(a,n){return a.slice(-n).reduce((x,y)=>x+y,0)/n;}
 function ema(a,n){let k=2/(n+1),e=a[0];for(let i=1;i<a.length;i++)e=a[i]*k+e*(1-k);return e;}
 function rsi(c){let g=0,l=0;for(let i=c.length-14;i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else l-=d;}if(l===0)return 100;return 100-100/(1+(g/14)/(l/14));}
-function analyze(name,market,data){let closes=data.map(x=>x.close),price=closes[closes.length-1],s20=sma(closes,20),s50=sma(closes,50),r=rsi(closes),macd=ema(closes,12)-ema(closes,26);let last=data[data.length-1],prev=data[data.length-2],score=0,reasons=[];
+function nearestSR(arr,price,atr){
+ let swingHigh=[],swingLow=[];
+ for(let i=2;i<arr.length-2;i++){
+  if(arr[i].high>arr[i-1].high&&arr[i].high>arr[i-2].high&&arr[i].high>arr[i+1].high&&arr[i].high>arr[i+2].high)swingHigh.push(arr[i].high);
+  if(arr[i].low<arr[i-1].low&&arr[i].low<arr[i-2].low&&arr[i].low<arr[i+1].low&&arr[i].low<arr[i+2].low)swingLow.push(arr[i].low);}
+ function cluster(levels){let out=[];levels.forEach(p=>{let f=out.find(o=>Math.abs(o.level-p)<atr*0.5);if(f){f.level=(f.level*f.touches+p)/(f.touches+1);f.touches++;}else out.push({level:p,touches:1});});return out;}
+ let sups=cluster(swingLow).filter(o=>o.level<price).sort((a,b)=>b.level-a.level);
+ let ress=cluster(swingHigh).filter(o=>o.level>price).sort((a,b)=>a.level-b.level);
+ let support=sups.length?sups[0]:{level:price-atr*2,touches:0};
+ let resistance=ress.length?ress[0]:{level:price+atr*2,touches:0};
+ let sup2=sups.length>1?sups[1]:support;
+ let res2=ress.length>1?ress[1]:resistance;
+ return{support:support.level,supTouch:support.touches,sup2:sup2.level,resistance:resistance.level,resTouch:resistance.touches,res2:res2.level};}
+function analyze(name,market,arr){let closes=arr.map(x=>x.close),price=closes[closes.length-1],s20=sma(closes,20),s50=sma(closes,50),r=rsi(closes),macd=ema(closes,12)-ema(closes,26);
+ let last=arr[arr.length-1],prev=arr[arr.length-2],score=0,reasons=[];
+ let atr=arr.slice(-14).reduce((s,x)=>s+(x.high-x.low),0)/14;
+ let sr=nearestSR(arr.slice(-60),price,atr);
+ let support=sr.support,resistance=sr.resistance;
  if(price>s20&&s20>s50){score+=25;reasons.push('Trend juu SMA20/50');}else if(price<s20&&s20<s50){score-=25;reasons.push('Trend chini SMA20/50');}else reasons.push('Trend haijulikani');
  if(r>55&&r<70){score+=15;reasons.push('RSI bullish '+r.toFixed(0));}else if(r<45&&r>30){score-=15;reasons.push('RSI bearish '+r.toFixed(0));}else if(r>=70){score-=10;reasons.push('RSI overbought '+r.toFixed(0));}else if(r<=30){score+=10;reasons.push('RSI oversold '+r.toFixed(0));}else reasons.push('RSI neutral '+r.toFixed(0));
  if(macd>0){score+=15;reasons.push('MACD bullish');}else{score-=15;reasons.push('MACD bearish');}
- let highs=data.slice(-50).map(x=>x.high),lows=data.slice(-50).map(x=>x.low),resistance=Math.max(...highs),support=Math.min(...lows);
- let resTouch=highs.filter(h=>h>resistance*0.998).length,supTouch=lows.filter(l=>l<support*1.002).length,range=resistance-support||price*0.01;
- if(price-support<range*0.2){score+=10+supTouch*2;reasons.push('Support imara, miguso '+supTouch);}else if(resistance-price<range*0.2){score-=10+resTouch*2;reasons.push('Resistance imara, miguso '+resTouch);}
+ if(price-support<atr*1.2){score+=10+sr.supTouch*3;reasons.push('Karibu na support ya karibu, miguso '+sr.supTouch);}
+ else if(resistance-price<atr*1.2){score-=10+sr.resTouch*3;reasons.push('Karibu na resistance ya karibu, miguso '+sr.resTouch);}
+ else reasons.push('Support karibu '+fmt(support)+' | Resistance karibu '+fmt(resistance));
  let body=Math.abs(last.close-last.open),upper=last.high-Math.max(last.close,last.open),lower=Math.min(last.close,last.open)-last.low;
  if(last.close>last.open&&prev.close<prev.open&&last.close>prev.open&&last.open<prev.close){score+=20;reasons.push('Bullish Engulfing');}
  else if(last.close<last.open&&prev.close>prev.open&&last.close<prev.open&&last.open>prev.close){score-=20;reasons.push('Bearish Engulfing');}
  else if(lower>body*2&&upper<body){score+=15;reasons.push('Pin Bar ya kununua');}
  else if(upper>body*2&&lower<body){score-=15;reasons.push('Pin Bar ya kuuza');}
  else if(last.close>last.open){score+=5;reasons.push('Candle bullish');}else{score-=5;reasons.push('Candle bearish');}
- let vols=data.map(x=>x.volume||0),avgVol=vols.slice(-20).reduce((a,b)=>a+b,0)/20;
+ let vols=arr.map(x=>x.volume||0),avgVol=vols.slice(-20).reduce((a,b)=>a+b,0)/20;
  if(avgVol>0&&last.volume>avgVol*1.5){if(last.close>last.open){score+=10;reasons.push('Volume kubwa ya wanunuzi');}else{score-=10;reasons.push('Volume kubwa ya wauzaji');}}
  score=Math.max(-100,Math.min(100,score));
- let atr=data.slice(-14).reduce((s,x)=>s+(x.high-x.low),0)/14,signal=score>=60?'BUY':score<=-60?'SELL':'WAIT';
- let sl=signal==='BUY'?Math.min(support,price-atr):signal==='SELL'?Math.max(resistance,price+atr):price;
- let tp=signal==='BUY'?price+(price-sl)*2:signal==='SELL'?price-(sl-price)*2:price;
- return{name:name,market:market,price:price,score:score,signal:signal,confidence:Math.min(95,Math.abs(score)),sl:sl,tp:tp,reasons:reasons,support:support,resistance:resistance,atr:atr};}
+ let signal=score>=60?'BUY':score<=-60?'SELL':'WAIT';
+ let sl=signal==='BUY'?support-atr*0.5:signal==='SELL'?resistance+atr*0.5:price;
+ let tp=signal==='BUY'?Math.min(resistance,price+(price-sl)*2):signal==='SELL'?Math.max(support,price-(sl-price)*2):price;
+ return{name:name,market:market,price:price,score:score,signal:signal,confidence:Math.min(95,Math.abs(score)),sl:sl,tp:tp,reasons:reasons,support:support,resistance:resistance,supTouch:sr.supTouch,resTouch:sr.resTouch,atr:atr};}
 function isCached(sym,tf){if(!sym.td)return true;try{let c=JSON.parse(localStorage.getItem('TD_'+sym.td+'_'+tf)||'null');return c&&Date.now()-c.time<15*60*1000;}catch(e){return false;}}
 async function getCandles(sym,tf,key){
  if(sym.binance){let j=await(await fetch('https://api.binance.com/api/v3/klines?symbol='+sym.binance+'&interval='+(tf==='1day'?'1d':tf)+'&limit=80')).json();return j.map(k=>({open:+k[1],high:+k[2],low:+k[3],close:+k[4],volume:+k[5]}));}
  let cacheKey='TD_'+sym.td+'_'+tf,cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
- if(cached&&Date.now()-cached.time<15*60*1000)return cached.data;
+ if(cached&&Date.now()-cached.time<15*60*1000)return cached.items;
  let j=await(await fetch('https://api.twelvedata.com/time_series?symbol='+encodeURIComponent(sym.td)+'&interval='+tf+'&outputsize=80&apikey='+encodeURIComponent(key))).json();
  if(!j.values)throw new Error(j.message||'Data haipatikani');
- let data=j.values.slice().reverse().map(v=>({open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume||0)}));
- localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),data:data}));return data;}
+ let arr=j.values.slice().reverse().map(v=>({open:+v.open,high:+v.high,low:+v.low,close:+v.close,volume:+(v.volume||0)}));
+ localStorage.setItem(cacheKey,JSON.stringify({time:Date.now(),items:arr}));return arr;}
 let NEWS_CACHE=null;
-async function getNews(key){if(NEWS_CACHE&&Date.now()-NEWS_CACHE.time<30*60*1000)return NEWS_CACHE.data;let all=[];
+async function getNews(key){if(NEWS_CACHE&&Date.now()-NEWS_CACHE.time<30*60*1000)return NEWS_CACHE.items;let all=[];
  for(let cat of['general','forex','crypto']){try{let j=await(await fetch('https://finnhub.io/api/v1/news?category='+cat+'&token='+encodeURIComponent(key))).json();if(Array.isArray(j))all=all.concat(j.slice(0,20));}catch(e){}}
- NEWS_CACHE={time:Date.now(),data:all};return all;}
+ NEWS_CACHE={time:Date.now(),items:all};return all;}
 function fundamentalScore(sym,news){let words=sym.name.toLowerCase().replace('/',' ').split(' ');
  let mine=news.filter(n=>{let t=((n.headline||'')+' '+(n.summary||'')).toLowerCase();return words.some(w=>w.length>2&&t.includes(w));});
  let text=(mine.length?mine:news).map(n=>((n.headline||'')+' '+(n.summary||'')).toLowerCase()).join(' '),score=0,reasons=[];
@@ -234,17 +277,19 @@ async function scanSignals(){let start=Date.now(),key=$('signalKey').value.trim(
  $('signalList').innerHTML='';let results=[];
  for(let i=0;i<list.length;i++){let sym=list[i];let cached=isCached(sym,tf)&&isCached(sym,'1day');
   $('signalStatus').innerText='Inachambua '+(i+1)+'/'+list.length+': '+sym.name+(cached?' (cache, haraka)':'');
-  try{let data=await getCandles(sym,tf,key);
-   if(data.length>=50){let tech=analyze(sym.name,sym.market,data),fund=fundamentalScore(sym,news),dailyScore=0,dailyReason='Daily: haijasomwa';
+  try{let arr=await getCandles(sym,tf,key);
+   if(arr.length>=50){let tech=analyze(sym.name,sym.market,arr),fund=fundamentalScore(sym,news),dailyScore=0,dailyReason='Daily: haijasomwa';
     try{if(sym.td&&!isCached(sym,'1day'))await sleep(8000);let dd=await getCandles(sym,'1day',key);if(dd.length>=50){dailyScore=analyze(sym.name,sym.market,dd).score;dailyReason='Daily trend score: '+dailyScore;}}catch(e){}
     let finalScore=Math.round(Math.round(tech.score*0.7+dailyScore*0.3)*0.6+fund.score*0.4);
     let finalSignal=finalScore>=50?'BUY':finalScore<=-50?'SELL':'WAIT';
     if(fund.hasDanger&&Math.abs(finalScore)<80)finalSignal='WAIT';
     let sl,tp,plan='';
-    if(finalSignal==='BUY'){sl=tech.sl;if(sl>=tech.price)sl=tech.price*0.99;tp=tech.price+(tech.price-sl)*2;}
-    else if(finalSignal==='SELL'){sl=tech.sl;if(sl<=tech.price)sl=tech.price*1.01;tp=tech.price-(sl-tech.price)*2;}
-    else if(finalScore>=0){let entry=tech.support;sl=entry-tech.atr;tp=entry+(entry-sl)*2;plan='Subiri BUY bei ikifika support '+fmt(entry)+' | SL '+fmt(sl)+' | TP '+fmt(tp)+' | Usiingie bei ya sasa '+fmt(tech.price);}
-    else{let entry=tech.resistance;sl=entry+tech.atr;tp=entry-(sl-entry)*2;plan='Subiri SELL bei ikifika resistance '+fmt(entry)+' | SL '+fmt(sl)+' | TP '+fmt(tp)+' | Usiingie bei ya sasa '+fmt(tech.price);}
+    if(finalSignal==='BUY'){sl=tech.support-tech.atr*0.5;tp=Math.min(tech.resistance,tech.price+(tech.price-sl)*2);if(tp<=tech.price)tp=tech.price+(tech.price-sl)*2;}
+    else if(finalSignal==='SELL'){sl=tech.resistance+tech.atr*0.5;tp=Math.max(tech.support,tech.price-(sl-tech.price)*2);if(tp>=tech.price)tp=tech.price-(sl-tech.price)*2;}
+    else if(finalScore>=0){let entry=tech.support;sl=entry-tech.atr*0.5;tp=Math.min(tech.resistance,entry+(entry-sl)*2);if(tp<=entry)tp=entry+(entry-sl)*2;
+     plan='Subiri BUY support ya karibu '+fmt(entry)+' (miguso '+tech.supTouch+') | SL '+fmt(sl)+' | TP '+fmt(tp)+' | Bei sasa '+fmt(tech.price);}
+    else{let entry=tech.resistance;sl=entry+tech.atr*0.5;tp=Math.max(tech.support,entry-(sl-entry)*2);if(tp>=entry)tp=entry-(sl-entry)*2;
+     plan='Subiri SELL resistance ya karibu '+fmt(entry)+' (miguso '+tech.resTouch+') | SL '+fmt(sl)+' | TP '+fmt(tp)+' | Bei sasa '+fmt(tech.price);}
     results.push({name:tech.name,market:tech.market,price:tech.price,score:finalScore,signal:finalSignal,sl:sl,tp:tp,plan:plan,confidence:Math.min(95,Math.abs(finalScore)),reasons:tech.reasons.concat([dailyReason,'Fundamental: '+fund.reasons.join(', ')])});}
   }catch(e){results.push({name:sym.name,market:sym.market,signal:'WAIT',score:0,confidence:0,price:0,sl:0,tp:0,plan:'',reasons:['Data haipatikani: '+e.message]});}
   if(sym.td&&!cached&&i<list.length-1)await sleep(8000);}
